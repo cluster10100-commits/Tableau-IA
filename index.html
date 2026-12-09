@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Tableau IA</title>
+<meta name="claude:search" content="Application mobile qui réunit quatre widgets sur l'intelligence artificielle : classement des IA, classement des outils IA, classement des plateformes IA et actualités IA. On passe de l'un à l'autre par une barre d'onglets en bas de l'écran. Design sombre à thèmes, pensé pour le téléphone et installable sur l'écran d'accueil.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#12151C">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Tableau IA">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE : un tableau de bord de poche, calme et précis, fidèle aux widgets PC.
+   IDEA : la barre d'onglets d'une appli native, chaque onglet = un widget plein écran.
+   PICTURE : les widgets eux-mêmes, bord à bord.
+   COLOUR and TYPE : couleurs des 5 thèmes des widgets (Nuit par défaut), Inter.
+   LAYOUT : écran du widget en haut, barre de 4 onglets en bas, zones sûres respectées. */
+:root{--bg:#12151C;--panel:#0D1016;--border:#262B36;--text:#E8EAF0;--muted:#9AA1B2;--accent:#9BB4FF;--on:#262C3A;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:16px/1.4 Inter,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+body{display:flex;flex-direction:column;height:100dvh;padding-top:env(safe-area-inset-top);transition:background .25s}
+#stage{position:relative;flex:1}
+#stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;opacity:0;visibility:hidden;transition:opacity .18s}
+#stage iframe.on{opacity:1;visibility:visible}
+nav{flex:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:var(--panel);border-top:1px solid var(--border);transition:background .25s,border-color .25s}
+nav button{all:unset;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:52px;border-radius:14px;color:var(--muted);font-size:11px;font-weight:600;cursor:pointer;touch-action:manipulation;text-align:center}
+nav button svg{width:22px;height:22px}
+nav button[aria-current="page"]{color:var(--accent);background:var(--on)}
+nav button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){#stage iframe,body,nav{transition:none}}
+</style>
+</head>
+<body>
+<main id="stage" aria-live="polite"></main>
+<nav aria-label="Widgets">
+  <button data-id="ia" aria-label="Classement des IA">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3"/><path d="M7 5H4v2a3 3 0 0 0 3 3"/></svg>
+    <span>IA</span>
+  </button>
+  <button data-id="outils" aria-label="Classement des outils IA">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 4 5 5"/><path d="M4 20 15 9"/><path d="M9 3v3"/><path d="M7.5 4.5h3"/><path d="M19 13v3"/><path d="M17.5 14.5h3"/></svg>
+    <span>Outils</span>
+  </button>
+  <button data-id="plateformes" aria-label="Classement des plateformes IA">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></svg>
+    <span>Plateformes</span>
+  </button>
+  <button data-id="actus" aria-label="Actualités IA">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h12v16H6a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1z"/><path d="M17 8h3v10a2 2 0 0 1-2 2"/><path d="M8 8h5"/><path d="M8 12h5"/><path d="M8 16h3"/></svg>
+    <span>Actus</span>
+  </button>
+</nav>
+<script>
+{
+  const THEMES = {
+    nuit:     { bg: '#12151C', panel: '#0D1016', border: '#262B36', text: '#E8EAF0', muted: '#9AA1B2', accent: '#9BB4FF', on: '#262C3A' },
+    graphite: { bg: '#1A1A1C', panel: '#141416', border: '#333338', text: '#F2F2F3', muted: '#A1A1AA', accent: '#F5C04E', on: '#38383E' },
+    ocean:    { bg: '#091E28', panel: '#06161E', border: '#17384A', text: '#E6F4F8', muted: '#93B7C6', accent: '#5EEAD4', on: '#164052' },
+    aurore:   { bg: '#181224', panel: '#120D1C', border: '#2E2440', text: '#EEE8F6', muted: '#AEA0C2', accent: '#C4A1FF', on: '#33284C' },
+    clair:    { bg: '#F7F7FA', panel: '#ECEEF3', border: '#D6DAE3', text: '#1A1D24', muted: '#4B5263', accent: '#3B5BDB', on: '#FFFFFF' }
+  };
+  const IDS = ['ia', 'outils', 'plateformes', 'actus'];
+  const stage = document.getElementById('stage');
+  const buttons = Array.from(document.querySelectorAll('nav button'));
+  const frames = {};
+  const get = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  const set = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+
+  function applyTheme(id) {
+    const t = THEMES[id] || THEMES.nuit;
+    const r = document.documentElement.style;
+    for (const k in t) r.setProperty('--' + k, t[k]);
+    r.colorScheme = id === 'clair' ? 'light' : 'dark';
+    document.querySelector('meta[name="theme-color"]').content = t.bg;
+  }
+
+  function show(id) {
+    if (!IDS.includes(id)) id = 'ia';
+    if (!frames[id]) {
+      const f = document.createElement('iframe');
+      f.src = 'w/' + id + '.html';
+      f.title = buttons.find(b => b.dataset.id === id).getAttribute('aria-label');
+      stage.appendChild(f);
+      frames[id] = f;
+    }
+    for (const k in frames) frames[k].classList.toggle('on', k === id);
+    for (const b of buttons) b.toggleAttribute('aria-current', false), b.dataset.id === id && b.setAttribute('aria-current', 'page');
+    set('tia-tab', id);
+    if (location.hash !== '#' + id) history.replaceState(null, '', '#' + id);
+  }
+
+  buttons.forEach(b => b.addEventListener('click', () => show(b.dataset.id)));
+  addEventListener('hashchange', () => show(location.hash.slice(1)));
+  addEventListener('message', (e) => {
+    const th = e.data && e.data.tiaTheme;
+    if (!th || !THEMES[th]) return;
+    applyTheme(th);
+    for (const k in frames) if (frames[k].contentWindow !== e.source) frames[k].contentWindow.postMessage({ tiaSetTheme: th }, '*');
+  });
+
+  let theme = null;
+  try { theme = JSON.parse(get('tia-theme')); } catch (e) {}
+  applyTheme(theme || 'nuit');
+  show(location.hash.slice(1) || get('tia-tab') || 'ia');
+
+  if ('serviceWorker' in navigator && location.protocol === 'https:' && !/claude\.ai|claudeusercontent/.test(location.hostname)) {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
+}
+</script>
+</body>
+</html>

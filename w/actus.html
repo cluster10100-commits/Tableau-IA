@@ -1,0 +1,567 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Actualités IA</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<link rel="stylesheet" href="mobile.css">
+<script src="dc-mobile.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0B0D12}
+a{color:var(--accent);text-decoration:none;font-weight:600}a:hover{color:var(--text);text-decoration:underline}
+button{font-family:inherit}
+.tia-scroll{scrollbar-width:thin;scrollbar-color:var(--thumb) transparent}
+.tia-scroll::-webkit-scrollbar{width:6px;height:6px}
+.tia-scroll::-webkit-scrollbar-track{background:transparent}
+.tia-scroll::-webkit-scrollbar-thumb{background:var(--thumb);border-radius:99px}
+.tia-scroll::-webkit-scrollbar-thumb:hover{background:var(--accent)}
+.tia-range{width:100%;accent-color:var(--accent);height:20px;margin:0}
+.tia-icon:hover{color:var(--text);border-color:var(--accent)}
+a.tia-card{color:var(--text);font-weight:500;text-decoration:none;border-radius:10px}
+a.tia-card:hover{background:var(--hover);text-decoration:none;color:var(--text)}
+a.tia-card:hover .tia-t{color:var(--accent)}
+.tia-split:hover .tia-grip{background:var(--accent)}
+</style>
+</helmet>
+<div style="{{rootStyle}}">
+
+  <div style="display: flex; align-items: center; gap: 8px">
+    <span title="Déplacer la fenêtre" style="width: 20px; height: 40px; display: flex; align-items: center; justify-content: center; color: var(--faint); cursor: grab; flex: none">
+      <svg width="12" height="18" viewBox="0 0 12 18" fill="currentColor" aria-hidden="true"><circle cx="3" cy="3" r="1.5"></circle><circle cx="9" cy="3" r="1.5"></circle><circle cx="3" cy="9" r="1.5"></circle><circle cx="9" cy="9" r="1.5"></circle><circle cx="3" cy="15" r="1.5"></circle><circle cx="9" cy="15" r="1.5"></circle></svg>
+    </span>
+    <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+      <h1 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 21px; font-weight: 700; letter-spacing: -0.01em; color: var(--text)">Actualités IA</h1>
+      <span style="font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{subtitle}}</span>
+    </div>
+    <button class="tia-icon" aria-label="Mettre à jour maintenant" title="Mettre à jour maintenant" style="{{iconBtn}}">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7"></path><path d="M21 3v6h-6"></path></svg>
+    </button>
+    <button class="tia-icon" onClick="{{toggleSettings}}" aria-label="Personnaliser" title="Personnaliser" aria-pressed="{{settingsOpen}}" style="{{gearBtn}}">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10"></path><path d="M18 6h2"></path><circle cx="16" cy="6" r="2"></circle><path d="M4 12h4"></path><path d="M12 12h8"></path><circle cx="10" cy="12" r="2"></circle><path d="M4 18h12"></path><circle cx="18" cy="18" r="2"></circle></svg>
+    </button>
+    <button class="tia-icon" onClick="{{toggleCollapse}}" aria-label="{{collapseLabel}}" title="{{collapseLabel}}" style="{{iconBtn}}">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="{{chevronStyle}}"><path d="m6 15 6-6 6 6"></path></svg>
+    </button>
+  </div>
+
+  <sc-if value="{{expanded}}" hint-placeholder-val="{{ true }}">
+
+    <sc-if value="{{showNews}}" hint-placeholder-val="{{ true }}">
+      <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; flex: none">
+        <div style="{{segBox}}">
+          <sc-for list="{{layouts}}" as="l" hint-placeholder-count="3">
+            <button onClick="{{l.pick}}" aria-pressed="{{l.on}}" title="{{l.hint}}" style="{{l.style}}">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="{{l.icon}}"></path></svg>
+              <span>{{l.label}}</span>
+            </button>
+          </sc-for>
+        </div>
+        <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap">
+          <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.06em; color: var(--faint)">ZOOM</span>
+          <sc-for list="{{chips}}" as="ch" hint-placeholder-count="3">
+            <button onClick="{{ch.pick}}" aria-pressed="{{ch.on}}" title="{{ch.hint}}" style="{{ch.style}}">
+              <span style="{{ch.dotStyle}}"></span>
+              <span>{{ch.label}}</span>
+            </button>
+          </sc-for>
+        </div>
+      </div>
+
+      <div style="{{bodyStyle}}">
+        <sc-for list="{{panels}}" as="p" hint-placeholder-count="3">
+          <div style="display: contents">
+            <sc-if value="{{p.showSplit}}" hint-placeholder-val="{{ false }}">
+              <button class="tia-split" onPointerDown="{{p.splitDown}}" onPointerMove="{{p.splitMove}}" onPointerUp="{{p.splitUp}}" onDoubleClick="{{p.splitReset}}" aria-label="Glisser pour redimensionner les panneaux" title="Glisser pour redimensionner · double-clic : tailles égales" style="{{splitStyle}}">
+                <span class="tia-grip" style="{{gripStyle}}"></span>
+              </button>
+            </sc-if>
+            <section aria-label="{{p.name}}" style="{{p.sectionStyle}}">
+              <div style="display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 12px; border-bottom: 1px solid var(--line); flex: none">
+                <span style="{{p.dotStyle}}"></span>
+                <div style="flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 6px">
+                  <strong style="font-size: 14px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex-shrink: 1">{{p.name}}</strong>
+                  <span style="font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex-shrink: 4; min-width: 0">{{p.rub}}</span>
+                </div>
+                <span style="font-size: 11px; color: var(--faint); white-space: nowrap">{{p.count}}</span>
+                <a class="tia-icon" href="{{p.url}}" target="_blank" rel="noopener" aria-label="{{p.openLabel}}" title="{{p.openLabel}}" style="{{smallBtn}}">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"></path><path d="M20 4l-9 9"></path><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"></path></svg>
+                </a>
+                <button class="tia-icon" onClick="{{p.zoom}}" aria-label="{{p.zoomLabel}}" title="{{p.zoomLabel}}" style="{{p.zoomBtn}}">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{p.zoomIcon}}"></path></svg>
+                </button>
+              </div>
+
+              <sc-if value="{{p.hasItems}}" hint-placeholder-val="{{ true }}">
+                <sc-if value="{{p.isList}}" hint-placeholder-val="{{ true }}">
+                  <div class="tia-scroll" style="flex: 1; min-height: 0; overflow-y: auto; padding: 8px; display: flex; flex-direction: column; gap: 4px">
+                    <sc-if value="{{p.showFeat}}" hint-placeholder-val="{{ true }}">
+                      <a class="tia-card" href="{{p.feat.href}}" target="_blank" rel="noopener" style="display: flex; flex-direction: column; gap: 8px; padding: 6px">
+                        <span style="{{p.feat.bigThumb}}">
+                          <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{p.feat.icon}}"></path></svg>
+                          <span style="{{p.feat.tagStyle}}">À LA UNE</span>
+                        </span>
+                        <span class="tia-t" style="font-size: 15px; font-weight: 600; line-height: 1.35; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden">{{p.feat.title}}</span>
+                        <span style="font-size: 11px; color: var(--faint)">{{p.feat.meta}}</span>
+                      </a>
+                    </sc-if>
+                    <sc-for list="{{p.rest}}" as="a" hint-placeholder-count="4">
+                      <a class="tia-card" href="{{a.href}}" target="_blank" rel="noopener" style="display: flex; gap: 10px; padding: 6px; align-items: flex-start">
+                        <span style="{{a.smallThumb}}">
+                          <svg width="{{a.iconSize}}" height="{{a.iconSize}}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{a.icon}}"></path></svg>
+                        </span>
+                        <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+                          <span class="tia-t" style="{{titleSmall}}">{{a.title}}</span>
+                          <span style="font-size: 11px; color: var(--faint)">{{a.meta}}</span>
+                        </span>
+                      </a>
+                    </sc-for>
+                  </div>
+                </sc-if>
+
+                <sc-if value="{{p.isStrip}}" hint-placeholder-val="{{ false }}">
+                  <div class="tia-scroll" style="flex: 1; min-height: 0; overflow-x: auto; overflow-y: hidden; padding: 8px; display: flex; gap: 6px; align-items: flex-start">
+                    <sc-for list="{{p.all}}" as="a" hint-placeholder-count="5">
+                      <a class="tia-card" href="{{a.href}}" target="_blank" rel="noopener" style="flex: none; width: 290px; display: flex; gap: 10px; padding: 6px; align-items: flex-start">
+                        <span style="{{a.smallThumb}}">
+                          <svg width="{{a.iconSize}}" height="{{a.iconSize}}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{a.icon}}"></path></svg>
+                        </span>
+                        <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+                          <span class="tia-t" style="{{titleSmall}}">{{a.title}}</span>
+                          <span style="font-size: 11px; color: var(--faint)">{{a.meta}}</span>
+                        </span>
+                      </a>
+                    </sc-for>
+                  </div>
+                </sc-if>
+
+                <sc-if value="{{p.isGrid}}" hint-placeholder-val="{{ false }}">
+                  <div class="tia-scroll" style="flex: 1; min-height: 0; overflow-y: auto; padding: 10px; display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 8px; align-content: start">
+                    <sc-for list="{{p.all}}" as="a" hint-placeholder-count="5">
+                      <a class="tia-card" href="{{a.href}}" target="_blank" rel="noopener" style="display: flex; flex-direction: column; gap: 8px; padding: 8px">
+                        <span style="{{a.bigThumb}}">
+                          <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{a.icon}}"></path></svg>
+                        </span>
+                        <span class="tia-t" style="font-size: 14px; font-weight: 600; line-height: 1.35; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden">{{a.title}}</span>
+                        <span style="font-size: 11px; color: var(--faint)">{{a.meta}}</span>
+                      </a>
+                    </sc-for>
+                  </div>
+                </sc-if>
+              </sc-if>
+
+              <sc-if value="{{p.noItems}}" hint-placeholder-val="{{ false }}">
+                <div class="tia-scroll" style="flex: 1; min-height: 0; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 12px">
+                  <div style="display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 10px; border: 1px dashed var(--thumb); font-size: 12px; line-height: 1.45; color: var(--muted)">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--warn)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 1px"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>
+                    <span>{{p.notice}}</span>
+                  </div>
+                  <sc-if value="{{p.showSkel}}" hint-placeholder-val="{{ true }}">
+                    <sc-for list="{{skel}}" as="s" hint-placeholder-count="3">
+                      <div style="display: flex; gap: 10px; padding: 0 6px; align-items: flex-start">
+                        <span style="{{p.skelThumb}}"></span>
+                        <span style="flex: 1; display: flex; flex-direction: column; gap: 7px; padding-top: 4px">
+                          <span style="{{s.bar1}}"></span>
+                          <span style="{{s.bar2}}"></span>
+                          <span style="{{s.bar3}}"></span>
+                        </span>
+                      </div>
+                    </sc-for>
+                  </sc-if>
+                </div>
+              </sc-if>
+            </section>
+          </div>
+        </sc-for>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{settingsOpen}}" hint-placeholder-val="{{ false }}">
+      <div class="tia-scroll" style="flex: 1; min-height: 0; overflow-y: auto; margin-right: -10px; padding-right: 10px; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; align-content: start">
+
+        <div style="display: flex; flex-direction: column; gap: 16px">
+          <div style="display: flex; flex-direction: column; gap: 8px">
+            <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.06em; color: var(--faint)">THÈME</span>
+            <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px">
+              <sc-for list="{{themeChoices}}" as="th" hint-placeholder-count="5">
+                <button onClick="{{th.pick}}" aria-pressed="{{th.on}}" aria-label="{{th.aria}}" style="{{th.style}}">
+                  <span style="{{th.previewStyle}}"><span style="{{th.accentStyle}}"></span></span>
+                  <span>{{th.label}}</span>
+                </button>
+              </sc-for>
+            </div>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 8px">
+            <div style="display: flex; justify-content: space-between; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; color: var(--faint)">
+              <label for="tia-opacity">TRANSPARENCE DU FOND</label>
+              <span style="color: var(--text)">{{opacityText}}</span>
+            </div>
+            <input id="tia-opacity" class="tia-range" type="range" min="35" max="100" step="5" value="{{opacity}}" onChange="{{setOpacity}}">
+            <span style="font-size: 11px; color: var(--muted)">À gauche, le fond d’écran se voit à travers le widget.</span>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 8px">
+            <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.06em; color: var(--faint)">VÉRIFIER LES NOUVEAUX ARTICLES</span>
+            <div style="{{segBoxFull}}">
+              <sc-for list="{{freqs}}" as="f" hint-placeholder-count="3">
+                <button onClick="{{f.pick}}" aria-pressed="{{f.on}}" style="{{f.style}}">{{f.label}}</button>
+              </sc-for>
+            </div>
+          </div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 16px">
+          <div style="display: flex; flex-direction: column; gap: 6px">
+            <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.06em; color: var(--faint)">SITES AFFICHÉS</span>
+            <sc-for list="{{siteToggles}}" as="t" hint-placeholder-count="4">
+              <button onClick="{{t.flip}}" aria-pressed="{{t.on}}" style="{{t.rowStyle}}">
+                <span style="display: flex; align-items: center; gap: 10px; text-align: left">
+                  <span style="{{t.dotStyle}}"></span>
+                  <span style="display: flex; flex-direction: column; gap: 2px">
+                    <span style="font-size: 13px; font-weight: 600; color: var(--text)">{{t.label}}</span>
+                    <span style="font-size: 11px; color: var(--muted)">{{t.hint}}</span>
+                  </span>
+                </span>
+                <span style="{{t.trackStyle}}"><span style="{{t.knobStyle}}"></span></span>
+              </button>
+            </sc-for>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 6px">
+            <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.06em; color: var(--faint)">AFFICHAGE ET FENÊTRE</span>
+            <sc-for list="{{toggles}}" as="t" hint-placeholder-count="4">
+              <button onClick="{{t.flip}}" aria-pressed="{{t.on}}" style="{{t.rowStyle}}">
+                <span style="display: flex; flex-direction: column; gap: 2px; text-align: left">
+                  <span style="font-size: 13px; font-weight: 600; color: var(--text)">{{t.label}}</span>
+                  <span style="font-size: 11px; color: var(--muted)">{{t.hint}}</span>
+                </span>
+                <span style="{{t.trackStyle}}"><span style="{{t.knobStyle}}"></span></span>
+              </button>
+            </sc-for>
+          </div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.06em; color: var(--faint)">D’OÙ VIENNENT LES ARTICLES</span>
+          <div style="{{panelBox}}">
+            <div style="display: flex; flex-direction: column; gap: 2px">
+              <span style="font-size: 12px; font-weight: 600; color: var(--text)">Les flux RSS des sites</span>
+              <span style="font-size: 11px; color: var(--muted); line-height: 1.45">Chaque site publie une liste de ses derniers articles faite pour les applis : titre, photo, date et lien. Le widget la relit toutes les 30 minutes. Rien à installer, aucun compte.</span>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 2px">
+              <span style="font-size: 12px; font-weight: 600; color: var(--text)">Pourquoi pas les pages des sites ?</span>
+              <span style="font-size: 11px; color: var(--muted); line-height: 1.45">Les sites interdisent qu’on affiche leurs pages dans une autre fenêtre, et ce serait lent avec leurs publicités. Un clic sur une carte ouvre l’article complet dans votre navigateur.</span>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 4px; font-size: 12px">
+              <a href="https://www.actuia.com/feed/" target="_blank" rel="noopener">ActuIA · flux de tout le site</a>
+              <a href="https://www.blogdumoderateur.com/ia/" target="_blank" rel="noopener">Blog du Modérateur · rubrique IA</a>
+              <a href="https://www.numerama.com/tech/ia/" target="_blank" rel="noopener">Numerama · rubrique IA</a>
+              <a href="https://www.frandroid.com/tag/intelligence-artificielle" target="_blank" rel="noopener">Frandroid · intelligence artificielle (option)</a>
+            </div>
+          </div>
+          <span style="font-size: 11px; color: var(--muted); line-height: 1.45">Vos réglages sont gardés sur ce téléphone. Le thème choisi s’applique aux quatre écrans.</span>
+        </div>
+      </div>
+    </sc-if>
+
+    <div style="{{footerBox}}">
+      <sc-if value="{{online}}" hint-placeholder-val="{{ true }}">
+        <span style="display: flex; align-items: center; gap: 6px">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--up)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>
+          <span>Vérifié à <strong style="color: var(--text)">21 h 40</strong></span>
+        </span>
+      </sc-if>
+      <sc-if value="{{offline}}" hint-placeholder-val="{{ false }}">
+        <span style="display: flex; align-items: center; gap: 6px; color: var(--warn)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4"></path><path d="M12 17h.01"></path><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"></path></svg>
+          <span>Pas d’Internet : derniers articles gardés</span>
+        </span>
+      </sc-if>
+      <span style="display: flex; align-items: center; gap: 6px">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>
+        <span>{{nextText}}</span>
+      </span>
+      <span style="flex: 1; min-width: 160px; text-align: right; color: var(--faint)">Source : flux RSS officiels · un clic ouvre l’article</span>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{collapsed}}" hint-placeholder-val="{{ false }}">
+    <div style="{{miniBox}}">
+      <sc-for list="{{miniRows}}" as="m" hint-placeholder-count="3">
+        <div style="display: flex; align-items: center; gap: 8px; min-width: 0">
+          <span style="{{m.dotStyle}}"></span>
+          <span style="width: 128px; flex: none; font-size: 11px; color: var(--faint)">{{m.site}}</span>
+          <span style="flex: 1; min-width: 0; font-size: 13px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{m.title}}</span>
+        </div>
+      </sc-for>
+    </div>
+  </sc-if>
+
+  <span title="Redimensionner" style="position: absolute; right: 4px; bottom: 4px; width: 16px; height: 16px; color: var(--faint); cursor: nwse-resize; display: flex">
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M14 6 6 14"></path><path d="M14 10l-4 4"></path></svg>
+  </span>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["nuit","graphite","ocean","aurore","clair"],"default":"nuit"},"disposition":{"editor":"enum","options":["colonnes","lignes","grille"],"default":"colonnes"},"horsLigne":{"editor":"boolean","default":false},"largeur":{"editor":"int","min":560,"max":1600,"unit":"px","default":1000},"hauteur":{"editor":"int","min":420,"max":1100,"unit":"px","default":680},"$preview":{"width":1000,"height":680}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { layout: null, zoom: null, settings: false, collapsed: false, theme: null, opacity: 100,
+      sites: { actuia: true, bdm: true, numerama: true, frandroid: false },
+      weights: { actuia: 1, bdm: 1, numerama: 1, frandroid: 1 },
+      bigImg: true, compact: false, onTop: true, autostart: true, freq: 30 };
+    this.drag = null;
+  }
+  renderVals() {
+    const I = {
+      shield: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z M9 12l2 2 4-4',
+      chip: 'M7 7h10v10H7z M10 10h4v4h-4z M9 3v4 M15 3v4 M9 17v4 M15 17v4 M3 9h4 M3 15h4 M17 9h4 M17 15h4',
+      gauge: 'M4 17a8 8 0 1 1 16 0 M12 17l4-5 M7 17h.01 M17 17h.01',
+      code: 'M8 8l-4 4 4 4 M16 8l4 4-4 4 M14 5l-4 14',
+      people: 'M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M3 20c0-3 3-5 6-5s6 2 6 5 M16 5a3 3 0 0 1 0 6 M21 20c0-2.5-1.5-4.3-4-4.8',
+      law: 'M12 4v16 M7 20h10 M5 7h14 M5 7l-3 6a3 3 0 0 0 6 0z M19 7l-3 6a3 3 0 0 0 6 0z',
+      palette: 'M12 3a9 9 0 1 0 0 18c1 0 1.5-.8 1.5-1.5 0-1-.8-1.4-.8-2.3 0-1 .8-1.7 1.8-1.7H17a4 4 0 0 0 4-4c0-4.4-4-8.5-9-8.5z M7.5 11h.01 M10 7.5h.01 M14.5 7.5h.01',
+      camera: 'M4 4h16v16H4z M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M17 7h.01',
+      spark: 'M12 3v4 M12 17v4 M3 12h4 M17 12h4 M6 6l2.5 2.5 M15.5 15.5 18 18 M6 18l2.5-2.5 M15.5 8.5 18 6',
+      cal: 'M4 6h16v14H4z M4 10h16 M8 3v4 M16 3v4 M8 14h3'
+    };
+    const A = 'https://www.actuia.com/actualite/';
+    const B = 'https://www.blogdumoderateur.com/';
+    const SITES = {
+      actuia: { name: 'ActuIA', rub: 'Actualité de l’IA', url: 'https://www.actuia.com/', c: '#60A5FA', items: [
+        ['INC Ransom affirme avoir volé 650 Go à Nvidia, dont des documents sur Vera Rubin', A + 'inc-ransom-affirme-avoir-vole-650-go-a-nvidia-dont-des-documents-sur-vera-rubin/', '4 déc.', 'shield'],
+        ['Les industriels européens sont invités à financer la conception de leurs propres puces d’IA', A + 'les-industriels-europeens-sont-invites-a-financer-la-conception-de-leurs-propres-puces-dia/', '3 déc.', 'chip'],
+        ['Le frein voulu par Anthropic et OpenAI touche déjà leurs clients', A + 'le-frein-voulu-par-anthropic-et-openai-touche-deja-leurs-clients/', '1er déc.', 'gauge'],
+        ['SAP ne dit pas si du code a été modifié sur son GitHub ni s’il a atteint ses clients', A + 'sap-ne-dit-pas-si-du-code-a-ete-modifie-sur-son-github-ni-sil-a-atteint-ses-clients/', '1er déc.', 'code'],
+        ['SAP préparerait au moins 10 000 suppressions de postes, en priorité dans le développement et la vente', A + 'sap-preparerait-au-moins-10-000-suppressions-de-postes-en-priorite-dans-le-developpement-et-la-vente/', '28 nov.', 'people']
+      ] },
+      bdm: { name: 'Blog du Modérateur', rub: 'Rubrique IA', url: 'https://www.blogdumoderateur.com/ia/', c: '#FB923C', items: [
+        ['AI Act : ce qui change le 2 décembre 2026 pour le marquage des contenus générés par IA', B + 'ai-act-change-2-decembre-2026-marquage-contenus-generes-ia/', 'Décembre', 'law'],
+        ['Canva lance Cora, une IA « plus rapide, plus abordable et plus intelligente »', B + 'canva-lance-cora/', 'Décembre', 'palette'],
+        ['Instagram durcit ses règles sur l’utilisation de l’IA', B + 'instagram-durcit-regles-utilisation-ia/', 'Décembre', 'camera'],
+        ['IA, vidéo, analytics : 5 nouveaux outils à tester en décembre 2026', B + 'nouveaux-outils-product-hunt-decembre-2026/', 'Décembre', 'spark'],
+        ['Agents, prompting, GEO, conformité : les grands enjeux du Carrefour de l’IA 2026', B + 'agenda/agents-prompting-geo-conformite-grands-enjeux-carrefour-ia-2026/', 'Agenda', 'cal']
+      ] },
+      numerama: { name: 'Numerama', rub: 'Rubrique IA', url: 'https://www.numerama.com/tech/ia/', c: '#F472B6', items: null,
+        notice: 'Maquette : Numerama n’a pas pu être lu d’ici ce soir. Sur votre PC, ses derniers articles IA s’afficheront ici, avec leurs photos, comme pour les deux autres.' },
+      frandroid: { name: 'Frandroid', rub: 'Intelligence artificielle', url: 'https://www.frandroid.com/tag/intelligence-artificielle', c: '#A3E635', items: null,
+        notice: 'Site en option. Une fois branché sur votre PC, ses articles IA s’afficheront ici.' }
+    };
+    const ORDER = ['actuia', 'bdm', 'numerama', 'frandroid'];
+    const themes = {
+      nuit:     { label: 'Nuit', bg: [18, 21, 28], panel: '#0D1016', border: '#262B36', text: '#E8EAF0', muted: '#9AA1B2', faint: '#8A91A3', accent: '#9BB4FF', thumb: '#323A4C', track: '#1E232D', hover: '#1A1F2A', tabOn: '#262C3A', up: '#6FCF97', warn: '#F5C04E', ring: 'rgba(255,255,255,0.08)' },
+      graphite: { label: 'Graphite', bg: [26, 26, 28], panel: '#141416', border: '#333338', text: '#F2F2F3', muted: '#A1A1AA', faint: '#8E8E97', accent: '#F5C04E', thumb: '#4A4A52', track: '#2B2B30', hover: '#26262B', tabOn: '#38383E', up: '#6FCF97', warn: '#F5C04E', ring: 'rgba(255,255,255,0.08)' },
+      ocean:    { label: 'Océan', bg: [9, 30, 40], panel: '#06161E', border: '#17384A', text: '#E6F4F8', muted: '#93B7C6', faint: '#80A5B4', accent: '#5EEAD4', thumb: '#215266', track: '#0F2C3A', hover: '#10303F', tabOn: '#164052', up: '#6EE7B7', warn: '#FCD34D', ring: 'rgba(255,255,255,0.10)' },
+      aurore:   { label: 'Aurore', bg: [24, 18, 36], panel: '#120D1C', border: '#2E2440', text: '#EEE8F6', muted: '#AEA0C2', faint: '#9A8DAE', accent: '#C4A1FF', thumb: '#433559', track: '#241C35', hover: '#221A31', tabOn: '#33284C', up: '#7EE2A8', warn: '#FFD27A', ring: 'rgba(255,255,255,0.08)' },
+      clair:    { label: 'Clair', bg: [247, 247, 250], panel: '#FFFFFF', border: '#D6DAE3', text: '#1A1D24', muted: '#4B5263', faint: '#5F6675', accent: '#3B5BDB', thumb: '#BFC5D2', track: '#E1E4EC', hover: '#EEF1F6', tabOn: '#FFFFFF', up: '#1E7F46', warn: '#B45309', ring: 'rgba(0,0,0,0.22)' }
+    };
+    const themeId = this.state.theme || this.props.theme || 'nuit';
+    const T = themes[themeId] || themes.nuit;
+    const light = themeId === 'clair';
+    const alpha = this.state.opacity / 100;
+    const hexA = (hex, a) => {
+      const n = parseInt(hex.slice(1), 16);
+      return 'rgba(' + (n >> 16) + ', ' + ((n >> 8) & 255) + ', ' + (n & 255) + ', ' + a + ')';
+    };
+    const W = this.props.largeur ?? 1000;
+    const H = this.props.hauteur ?? 680;
+    const collapsed = this.state.collapsed;
+    const settingsOpen = this.state.settings && !collapsed;
+    const layout = this.state.layout || this.props.disposition || 'colonnes';
+    const compact = this.state.compact;
+    const vars = '--text: ' + T.text + '; --muted: ' + T.muted + '; --faint: ' + T.faint + '; --accent: ' + T.accent + '; --thumb: ' + T.thumb + '; --up: ' + T.up + '; --warn: ' + T.warn + '; --hover: ' + T.hover + '; --line: ' + T.border + '; ';
+    const rootStyle = vars + 'position: relative; width: ' + W + 'px; ' + (collapsed ? '' : 'height: ' + H + 'px; ') +
+      'box-sizing: border-box; padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 12px; overflow: hidden; ' +
+      'background: rgba(' + T.bg.join(', ') + ', ' + alpha + '); ' + (alpha < 1 ? 'backdrop-filter: blur(18px) saturate(140%); ' : '') +
+      'border: 1px solid ' + T.border + '; border-radius: 18px; box-shadow: 0 18px 48px rgba(0, 0, 0, 0.35); font-family: Inter, system-ui, sans-serif; color: ' + T.text;
+    const pA = Math.max(alpha, 0.6);
+    const btnBase = 'width: 40px; height: 40px; flex: none; border-radius: 12px; display: flex; align-items: center; justify-content: center; cursor: pointer; ';
+    const iconBtn = btnBase + 'border: 1px solid ' + T.border + '; background: ' + hexA(T.panel, pA) + '; color: ' + T.muted;
+    const gearBtn = btnBase + (settingsOpen ? 'border: 1px solid ' + T.accent + '; background: ' + T.tabOn + '; color: ' + T.accent : 'border: 1px solid ' + T.border + '; background: ' + hexA(T.panel, pA) + '; color: ' + T.muted);
+    const smallBase = 'width: 32px; height: 32px; flex: none; border-radius: 9px; display: flex; align-items: center; justify-content: center; cursor: pointer; box-sizing: border-box; ';
+    const smallBtn = smallBase + 'border: 1px solid ' + T.border + '; background: transparent; color: ' + T.muted;
+    const panelBox = 'display: flex; flex-direction: column; gap: 10px; padding: 12px; background: ' + hexA(T.panel, Math.max(alpha, 0.55)) + '; border: 1px solid ' + T.border + '; border-radius: 12px';
+    const footerBox = 'flex: none; display: flex; align-items: center; flex-wrap: wrap; gap: 6px 18px; padding: 9px 12px; background: ' + hexA(T.panel, Math.max(alpha, 0.55)) + '; border: 1px solid ' + T.border + '; border-radius: 12px; font-size: 12px; color: ' + T.muted;
+    const miniBox = 'flex: none; display: flex; flex-direction: column; gap: 8px; padding: 12px; background: ' + hexA(T.panel, Math.max(alpha, 0.55)) + '; border: 1px solid ' + T.border + '; border-radius: 12px';
+    const segBg = 'background: ' + hexA(T.panel, Math.max(alpha, 0.55)) + '; border-radius: 12px; padding: 4px; gap: 4px; ';
+    const segBox = 'display: flex; ' + segBg;
+    const segBoxFull = 'display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); ' + segBg;
+    const segBtn = (on) => 'height: 34px; padding: 0 12px; border: none; border-radius: 9px; cursor: pointer; font-size: 12px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 7px; ' +
+      (on ? 'background: ' + T.tabOn + '; color: ' + T.text + '; box-shadow: inset 0 -2px 0 ' + T.accent : 'background: transparent; color: ' + T.muted);
+
+    const enabled = ORDER.filter((k) => this.state.sites[k]);
+    const zoom = this.state.zoom && enabled.includes(this.state.zoom) ? this.state.zoom : null;
+    const shown = zoom ? [zoom] : enabled;
+    const n = shown.length;
+    const horiz = layout === 'colonnes';
+    const total = shown.reduce((s, k) => s + this.state.weights[k], 0);
+
+    const thumbBg = (c) => 'background-color: ' + hexA(c, light ? 0.14 : 0.16) + '; background-image: repeating-linear-gradient(135deg, ' + hexA(c, light ? 0.10 : 0.09) + ' 0 2px, transparent 2px 11px); color: ' + c + '; ';
+    const tW = compact ? 64 : 96, tH = compact ? 44 : 64;
+    const mkItem = (key) => (it) => {
+      const c = SITES[key].c;
+      const [title, href, date, icon] = it;
+      return {
+        title, href, icon: I[icon], meta: SITES[key].name + ' · ' + date, iconSize: compact ? 20 : 26,
+        smallThumb: 'flex: none; width: ' + tW + 'px; height: ' + tH + 'px; border-radius: 8px; display: flex; align-items: center; justify-content: center; ' + thumbBg(c),
+        bigThumb: 'position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 10px; display: flex; align-items: center; justify-content: center; ' + thumbBg(c),
+        tagStyle: 'position: absolute; left: 8px; top: 8px; font-size: 10px; font-weight: 700; letter-spacing: 0.06em; padding: 3px 7px; border-radius: 6px; color: ' + (light ? '#FFFFFF' : '#0B0D12') + '; background: ' + c
+      };
+    };
+
+    const panels = shown.map((key, i) => {
+      const S = SITES[key];
+      const items = S.items ? S.items.map(mkItem(key)) : null;
+      const isGrid = !!zoom;
+      const isStrip = !zoom && layout === 'lignes';
+      const isList = !isGrid && !isStrip;
+      const showFeat = isList && this.state.bigImg && !compact;
+      let area = '';
+      if (!zoom && layout === 'grille') {
+        if (n === 3 && i === 0) area = 'grid-row: span 2; ';
+        if (n === 1) area = 'grid-column: span 2; grid-row: span 2; ';
+        if (n === 2) area = 'grid-row: span 2; ';
+      }
+      const flex = layout === 'grille' && !zoom ? '' : 'flex: ' + (zoom ? 1 : this.state.weights[key]) + ' 1 0; ';
+      const prev = shown[i - 1];
+      return {
+        name: S.name, rub: S.rub, url: S.url, openLabel: 'Ouvrir ' + S.name + ' dans le navigateur',
+        count: items ? items.length + ' articles' : 'en attente',
+        dotStyle: 'width: 10px; height: 10px; border-radius: 99px; flex: none; box-shadow: 0 0 0 1px ' + T.ring + '; background: ' + S.c,
+        sectionStyle: flex + area + 'min-width: 0; min-height: 0; display: flex; flex-direction: column; overflow: hidden; border-radius: 14px; background: ' + hexA(T.panel, Math.max(alpha, 0.55)) + '; border: 1px solid ' + T.border,
+        zoom: () => this.setState({ zoom: zoom ? null : key }),
+        zoomLabel: zoom ? 'Revenir à tous les sites' : 'Zoomer sur ' + S.name,
+        zoomIcon: zoom ? 'M4 14h6v6 M20 10h-6V4 M14 10l7-7 M3 21l7-7' : 'M15 3h6v6 M9 21H3v-6 M21 3l-7 7 M3 21l7-7',
+        zoomBtn: smallBase + (zoom ? 'border: 1px solid ' + T.accent + '; background: ' + T.tabOn + '; color: ' + T.accent : 'border: 1px solid ' + T.border + '; background: transparent; color: ' + T.muted),
+        hasItems: !!items, noItems: !items, notice: S.notice || '', showSkel: !isStrip,
+        skelThumb: 'flex: none; width: ' + tW + 'px; height: ' + tH + 'px; border-radius: 8px; ' + thumbBg(S.c),
+        isList, isStrip, isGrid, showFeat,
+        feat: items ? items[0] : {}, rest: items ? (showFeat ? items.slice(1) : items) : [], all: items || [],
+        showSplit: i > 0 && !zoom && layout !== 'grille',
+        splitDown: (e) => {
+          e.currentTarget.setPointerCapture(e.pointerId);
+          const box = e.currentTarget.parentElement.parentElement.getBoundingClientRect();
+          this.drag = { i, start: horiz ? e.clientX : e.clientY, size: horiz ? box.width : box.height, a: this.state.weights[prev], b: this.state.weights[key] };
+        },
+        splitMove: (e) => {
+          const d0 = this.drag;
+          if (!d0 || d0.i !== i) return;
+          const d = ((horiz ? e.clientX : e.clientY) - d0.start) / d0.size * total;
+          const sum = d0.a + d0.b, min = 0.35 * sum / 2;
+          const a = Math.min(sum - min, Math.max(min, d0.a + d));
+          this.setState({ weights: Object.assign({}, this.state.weights, { [prev]: a, [key]: sum - a }) });
+        },
+        splitUp: () => { this.drag = null; },
+        splitReset: () => this.setState({ weights: { actuia: 1, bdm: 1, numerama: 1, frandroid: 1 } })
+      };
+    });
+
+    let bodyStyle = 'flex: 1; min-height: 0; display: flex; ';
+    if (zoom) bodyStyle += 'flex-direction: column';
+    else if (layout === 'lignes') bodyStyle += 'flex-direction: column';
+    else if (layout === 'grille') bodyStyle = 'flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 10px';
+    else bodyStyle += 'flex-direction: row';
+    const splitStyle = 'all: unset; flex: none; display: flex; align-items: center; justify-content: center; touch-action: none; ' +
+      (horiz ? 'width: 12px; cursor: col-resize' : 'height: 12px; cursor: row-resize');
+    const gripStyle = 'border-radius: 99px; background: ' + T.thumb + '; ' + (horiz ? 'width: 4px; height: 40px' : 'width: 40px; height: 4px');
+    const titleSmall = 'font-size: ' + (compact ? 12 : 13) + 'px; font-weight: 600; line-height: 1.35; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: ' + (compact ? 2 : 3) + '; overflow: hidden';
+
+    const layoutDefs = [
+      ['colonnes', 'Colonnes', 'Les sites côte à côte', 'M4 5h4v14H4z M10 5h4v14h-4z M16 5h4v14h-4z'],
+      ['lignes', 'Lignes', 'Les sites l’un au-dessus de l’autre', 'M4 4h16v4H4z M4 10h16v4H4z M4 16h16v4H4z'],
+      ['grille', 'Grille', 'Un grand panneau et les autres à côté', 'M4 4h7v16H4z M13 4h7v7h-7z M13 13h7v7h-7z']
+    ];
+    const layouts = layoutDefs.map(([id, label, hint, icon]) => ({
+      label, hint, icon, on: !zoom && layout === id,
+      pick: () => this.setState({ layout: id, zoom: null }),
+      style: segBtn(!zoom && layout === id)
+    }));
+    const chips = enabled.map((k) => {
+      const on = zoom === k;
+      return {
+        label: SITES[k].name, on, hint: on ? 'Revenir à tous les sites' : 'Voir ' + SITES[k].name + ' en grand',
+        pick: () => this.setState({ zoom: on ? null : k }),
+        dotStyle: 'width: 8px; height: 8px; border-radius: 99px; flex: none; background: ' + SITES[k].c,
+        style: 'height: 34px; padding: 0 12px; border-radius: 99px; cursor: pointer; font-size: 12px; font-weight: 600; display: flex; align-items: center; gap: 7px; ' +
+          (on ? 'border: 1px solid ' + T.accent + '; background: ' + T.tabOn + '; color: ' + T.text : 'border: 1px solid ' + T.border + '; background: ' + hexA(T.panel, Math.max(alpha, 0.55)) + '; color: ' + T.muted)
+      };
+    });
+
+    const skel = [0.92, 0.8, 0.86].map((w, j) => {
+      const bar = (pct) => 'display: block; height: 9px; border-radius: 99px; width: ' + pct + '%; background: ' + T.track;
+      return { bar1: bar(w * 100), bar2: bar(w * 70 - j * 4), bar3: 'display: block; height: 7px; border-radius: 99px; width: 28%; background: ' + T.track };
+    });
+
+    const themeChoices = Object.keys(themes).map((id) => {
+      const t = themes[id];
+      const on = id === themeId;
+      return {
+        label: t.label, on, aria: 'Thème ' + t.label,
+        pick: () => this.setState({ theme: id }),
+        style: 'all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px 4px; border-radius: 10px; font-size: 11px; font-weight: 600; color: ' + (on ? T.text : T.muted) + '; border: 1px solid ' + (on ? T.accent : T.border) + '; background: ' + (on ? T.tabOn : 'transparent'),
+        previewStyle: 'width: 34px; height: 22px; border-radius: 7px; display: flex; align-items: flex-end; justify-content: flex-end; padding: 4px; box-sizing: border-box; background: rgb(' + t.bg.join(', ') + '); border: 1px solid ' + t.border,
+        accentStyle: 'width: 14px; height: 4px; border-radius: 99px; background: ' + t.accent
+      };
+    });
+    const rowStyle = 'all: unset; box-sizing: border-box; cursor: pointer; width: 100%; min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 10px; border-radius: 10px; background: ' + hexA(T.panel, Math.max(alpha, 0.55)) + '; border: 1px solid ' + T.border;
+    const sw = (on) => ({
+      trackStyle: 'flex: none; width: 36px; height: 20px; border-radius: 99px; position: relative; background: ' + (on ? T.accent : T.track) + '; border: 1px solid ' + (on ? T.accent : T.border),
+      knobStyle: 'position: absolute; top: 2px; left: ' + (on ? 18 : 2) + 'px; width: 16px; height: 16px; border-radius: 99px; background: ' + (on ? '#FFFFFF' : T.faint)
+    });
+    const mk = (key, label, hint) => {
+      const on = !!this.state[key];
+      return Object.assign({ label, hint, on, rowStyle, flip: () => this.setState({ [key]: !this.state[key] }) }, sw(on));
+    };
+    const toggles = [
+      mk('bigImg', 'Grande image à la une', 'Le dernier article de chaque site en grand'),
+      mk('compact', 'Mode compact', 'Petites vignettes, titres sur 2 lignes')
+    ];
+    const siteHints = { actuia: 'Le site français 100 % IA', bdm: 'Rubrique IA du Blog du Modérateur', numerama: 'Rubrique IA de Numerama', frandroid: 'En option : rubrique IA de Frandroid' };
+    const siteToggles = ORDER.map((k) => {
+      const on = !!this.state.sites[k];
+      return Object.assign({
+        label: SITES[k].name, hint: siteHints[k], on, rowStyle,
+        dotStyle: 'width: 10px; height: 10px; border-radius: 99px; flex: none; background: ' + SITES[k].c,
+        flip: () => {
+          const next = Object.assign({}, this.state.sites, { [k]: !on });
+          if (!ORDER.some((x) => next[x])) return;
+          this.setState({ sites: next });
+        }
+      }, sw(on));
+    });
+    const freqs = [15, 30, 60].map((m) => ({
+      label: m === 60 ? '1 heure' : m + ' min', on: this.state.freq === m,
+      pick: () => this.setState({ freq: m }), style: segBtn(this.state.freq === m)
+    }));
+    const fq = this.state.freq;
+    const miniRows = enabled.map((k) => ({
+      site: SITES[k].name, title: SITES[k].items ? SITES[k].items[0][0] : 'en attente des premiers articles',
+      dotStyle: 'width: 8px; height: 8px; border-radius: 99px; flex: none; background: ' + SITES[k].c
+    }));
+    const offline = !!this.props.horsLigne;
+    const names = enabled.map((k) => SITES[k].name).join(' · ');
+    return {
+      rootStyle, iconBtn, gearBtn, smallBtn, panelBox, footerBox, miniBox, segBox, segBoxFull, bodyStyle, splitStyle, gripStyle, titleSmall,
+      subtitle: collapsed ? 'Replié · le dernier titre de chaque site' : settingsOpen ? 'Personnalisation' : zoom ? 'Zoom sur ' + SITES[zoom].name + ' · touchez à nouveau pour revenir' : names,
+      toggleSettings: () => this.setState({ settings: !this.state.settings, collapsed: false }),
+      toggleCollapse: () => this.setState({ collapsed: !this.state.collapsed }),
+      collapseLabel: collapsed ? 'Déplier le widget' : 'Replier le widget',
+      chevronStyle: collapsed ? 'transform: rotate(180deg)' : '',
+      settingsOpen, expanded: !collapsed, collapsed, showNews: !settingsOpen,
+      layouts, chips, panels, skel, themeChoices, toggles, siteToggles, freqs, miniRows,
+      nextText: 'Prochaine vérification dans ' + (fq === 60 ? '1 heure' : fq + ' min'),
+      online: !offline, offline,
+      opacity: this.state.opacity, opacityText: this.state.opacity + ' %',
+      setOpacity: (e) => this.setState({ opacity: Number(e.target.value) })
+    };
+  }
+}
+</script>
+</body>
+</html>

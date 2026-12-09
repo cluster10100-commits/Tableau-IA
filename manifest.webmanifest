@@ -1,0 +1,23 @@
+{
+  "name": "Tableau IA",
+  "short_name": "Tableau IA",
+  "description": "Classements des IA, des outils, des plateformes et actualités IA.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#12151C",
+  "theme_color": "#12151C",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Classement des IA", "url": "./#ia" },
+    { "name": "Outils IA", "url": "./#outils" },
+    { "name": "Plateformes IA", "url": "./#plateformes" },
+    { "name": "Actualités IA", "url": "./#actus" }
+  ]
+}

@@ -1,0 +1,6 @@
+html,body{margin:0;height:100%;overflow:hidden;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+body{background:transparent!important;overscroll-behavior:none}
+#tia-root>div{border:0!important;border-radius:0!important;box-shadow:none!important}
+[title="Déplacer la fenêtre"],[title="Redimensionner"]{display:none!important}
+.tia-scroll{-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+button{touch-action:manipulation}

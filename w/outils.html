@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Classement des outils IA</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<link rel="stylesheet" href="mobile.css">
+<script src="dc-mobile.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0B0D12}
+a{color:var(--accent);text-decoration:none;font-weight:600}a:hover{color:var(--text);text-decoration:underline}
+button{font-family:inherit}
+.tia-scroll{scrollbar-width:thin;scrollbar-color:var(--thumb) transparent}
+.tia-scroll::-webkit-scrollbar{width:6px}
+.tia-scroll::-webkit-scrollbar-track{background:transparent}
+.tia-scroll::-webkit-scrollbar-thumb{background:var(--thumb);border-radius:99px}
+.tia-scroll::-webkit-scrollbar-thumb:hover{background:var(--accent)}
+.tia-range{width:100%;accent-color:var(--accent);height:20px;margin:0}
+.tia-icon:hover{color:var(--text);border-color:var(--accent)}
+</style>
+</helmet>
+<div style="{{rootStyle}}">
+
+  <div style="display: flex; align-items: center; gap: 8px">
+    <span title="Déplacer la fenêtre" style="width: 20px; height: 40px; display: flex; align-items: center; justify-content: center; color: var(--faint); cursor: grab; flex: none">
+      <svg width="12" height="18" viewBox="0 0 12 18" fill="currentColor" aria-hidden="true"><circle cx="3" cy="3" r="1.5"></circle><circle cx="9" cy="3" r="1.5"></circle><circle cx="3" cy="9" r="1.5"></circle><circle cx="9" cy="9" r="1.5"></circle><circle cx="3" cy="15" r="1.5"></circle><circle cx="9" cy="15" r="1.5"></circle></svg>
+    </span>
+    <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+      <h1 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 21px; font-weight: 700; letter-spacing: -0.01em; color: var(--text)">Classement des outils IA</h1>
+      <span style="font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{subtitle}}</span>
+    </div>
+    <button class="tia-icon" aria-label="Mettre à jour maintenant" title="Mettre à jour maintenant" style="{{iconBtn}}">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7"></path><path d="M21 3v6h-6"></path></svg>
+    </button>
+    <button class="tia-icon" onClick="{{toggleSettings}}" aria-label="Personnaliser" title="Personnaliser" aria-pressed="{{settingsOpen}}" style="{{gearBtn}}">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10"></path><path d="M18 6h2"></path><circle cx="16" cy="6" r="2"></circle><path d="M4 12h4"></path><path d="M12 12h8"></path><circle cx="10" cy="12" r="2"></circle><path d="M4 18h12"></path><path d="M20 18h0"></path><circle cx="18" cy="18" r="2"></circle></svg>
+    </button>
+    <button class="tia-icon" onClick="{{toggleCollapse}}" aria-label="{{collapseLabel}}" title="{{collapseLabel}}" style="{{iconBtn}}">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="{{chevronStyle}}"><path d="m6 15 6-6 6 6"></path></svg>
+    </button>
+  </div>
+
+  <sc-if value="{{expanded}}" hint-placeholder-val="{{ true }}">
+
+    <sc-if value="{{showList}}" hint-placeholder-val="{{ true }}">
+      <div style="{{tabsBox}}">
+        <sc-for list="{{tabs}}" as="tab" hint-placeholder-count="4">
+          <button onClick="{{tab.pick}}" aria-pressed="{{tab.on}}" style="{{tab.style}}">{{tab.label}}</button>
+        </sc-for>
+      </div>
+
+      <div style="display: flex; justify-content: space-between; font-size: 11px; color: var(--faint); padding: 0 2px">
+        <span>{{caption}}</span>
+        <span>vs hier</span>
+      </div>
+
+      <div class="tia-scroll" style="flex: 1; min-height: 0; overflow-y: auto; margin-right: -10px; padding-right: 10px">
+        <div style="{{listStyle}}">
+          <sc-for list="{{rows}}" as="row" hint-placeholder-count="11">
+            <div style="{{listStyleInner}}">
+              <sc-if value="{{row.showCut}}" hint-placeholder-val="{{ false }}">
+                <div style="display: flex; align-items: center; gap: 8px; font-size: 10px; font-weight: 600; letter-spacing: 0.06em; color: var(--warn)">
+                  <span style="flex: 1; border-top: 1px dashed var(--warn); opacity: 0.45"></span>
+                  <span>AU PIED DU TOP 10 · ÉCART &lt; 2 PTS</span>
+                  <span style="flex: 1; border-top: 1px dashed var(--warn); opacity: 0.45"></span>
+                </div>
+              </sc-if>
+              <button onMouseEnter="{{row.enter}}" onMouseLeave="{{row.leave}}" onClick="{{row.toggle}}" aria-label="{{row.aria}}" style="{{row.wrapStyle}}">
+                <div style="display: flex; align-items: center; gap: 10px">
+                  <span style="width: 18px; font-size: 13px; font-weight: 600; color: var(--faint); text-align: right">{{row.rank}}</span>
+                  <span style="{{row.dotStyle}}"></span>
+                  <div style="flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 6px">
+                    <span style="{{nameStyle}}">{{row.name}}</span>
+                    <span style="font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{row.model}}</span>
+                    <sc-if value="{{row.isNew}}" hint-placeholder-val="{{ false }}">
+                      <span style="font-size: 10px; font-weight: 700; color: #0B0D12; background: var(--warn); border-radius: 6px; padding: 2px 6px">NOUVEAU</span>
+                    </sc-if>
+                  </div>
+                  <span style="{{scoreStyle}}">{{row.score}}</span>
+                  <span style="{{row.deltaStyle}}">{{row.deltaText}}</span>
+                </div>
+                <div style="{{trackStyle}}">
+                  <div style="{{row.barStyle}}"></div>
+                </div>
+              </button>
+            </div>
+          </sc-for>
+
+          <sc-if value="{{hasOthers}}" hint-placeholder-val="{{ true }}">
+            <div style="display: flex; flex-direction: column; gap: 6px; margin-top: 6px">
+              <div style="display: flex; align-items: center; gap: 8px; font-size: 10px; font-weight: 600; letter-spacing: 0.06em; color: var(--faint)">
+                <span style="flex: 1; border-top: 1px solid var(--thumb)"></span>
+                <span>AUTRES OUTILS CONNUS</span>
+                <span style="flex: 1; border-top: 1px solid var(--thumb)"></span>
+              </div>
+              <sc-for list="{{others}}" as="o" hint-placeholder-count="4">
+                <div style="display: flex; align-items: baseline; gap: 6px; padding: 0 4px 0 28px; font-size: 12px">
+                  <span style="font-weight: 600; color: var(--text)">{{o.name}}</span>
+                  <span style="flex: 1; min-width: 0; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{o.note}}</span>
+                  <span style="font-weight: 600; color: var(--muted)">{{o.score}}</span>
+                </div>
+              </sc-for>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{hasInfo}}" hint-placeholder-val="{{ false }}">
+            <div style="{{infoStyle}}">
+              <div style="display: flex; align-items: center; gap: 10px">
+                <span style="{{info.dotStyle}}"></span>
+                <div style="display: flex; flex-direction: column; gap: 1px">
+                  <strong style="font-size: 15px; color: var(--text)">{{info.company}}</strong>
+                  <span style="font-size: 11px; color: var(--muted)">{{info.product}}</span>
+                </div>
+              </div>
+              <div style="display: grid; grid-template-columns: 78px minmax(0, 1fr); row-gap: 6px; column-gap: 8px; font-size: 12px; color: var(--text)">
+                <span style="color: var(--faint)">Pays, ville</span><span>{{info.country}}</span>
+                <span style="color: var(--faint)">Fondée en</span><span>{{info.founded}}</span>
+                <span style="color: var(--faint)">Fondateurs</span><span>{{info.founders}}</span>
+                <span style="color: var(--faint)">Modèle</span><span>{{info.model}}</span>
+              </div>
+              <p style="margin: 0; font-size: 12px; line-height: 1.45; color: var(--muted)">{{info.about}}</p>
+            </div>
+          </sc-if>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{settingsOpen}}" hint-placeholder-val="{{ false }}">
+      <div class="tia-scroll" style="flex: 1; min-height: 0; overflow-y: auto; margin-right: -10px; padding-right: 10px; display: flex; flex-direction: column; gap: 16px">
+
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.06em; color: var(--faint)">THÈME</span>
+          <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px">
+            <sc-for list="{{themeChoices}}" as="th" hint-placeholder-count="5">
+              <button onClick="{{th.pick}}" aria-pressed="{{th.on}}" aria-label="{{th.aria}}" style="{{th.style}}">
+                <span style="{{th.previewStyle}}">
+                  <span style="{{th.accentStyle}}"></span>
+                </span>
+                <span>{{th.label}}</span>
+              </button>
+            </sc-for>
+          </div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <div style="display: flex; justify-content: space-between; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; color: var(--faint)">
+            <label for="tia-opacity">TRANSPARENCE DU FOND</label>
+            <span style="color: var(--text)">{{opacityText}}</span>
+          </div>
+          <input id="tia-opacity" class="tia-range" type="range" min="35" max="100" step="5" value="{{opacity}}" onChange="{{setOpacity}}">
+          <span style="font-size: 11px; color: var(--muted)">À gauche, le fond d’écran se voit à travers le widget.</span>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.06em; color: var(--faint)">AFFICHAGE ET FENÊTRE</span>
+          <sc-for list="{{toggles}}" as="t" hint-placeholder-count="4">
+            <button onClick="{{t.flip}}" aria-pressed="{{t.on}}" style="{{t.rowStyle}}">
+              <span style="display: flex; flex-direction: column; gap: 2px; text-align: left">
+                <span style="font-size: 13px; font-weight: 600; color: var(--text)">{{t.label}}</span>
+                <span style="font-size: 11px; color: var(--muted)">{{t.hint}}</span>
+              </span>
+              <span style="{{t.trackStyle}}"><span style="{{t.knobStyle}}"></span></span>
+            </button>
+          </sc-for>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.06em; color: var(--faint)">SOURCES DES DONNÉES</span>
+          <div style="{{panelBox}}">
+            <div style="display: flex; flex-direction: column; gap: 2px">
+              <a href="https://artificialanalysis.ai/image/leaderboard/text-to-image" target="_blank" rel="noopener">Artificial Analysis · Arenas</a>
+              <span style="font-size: 11px; color: var(--muted)">Images, Vidéo, Musique et Voix · votes à l’aveugle du public, clé gratuite, une mise à jour par jour</span>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 2px">
+              <a href="https://arena.ai/leaderboard/text-to-video" target="_blank" rel="noopener">LMArena</a>
+              <span style="font-size: 11px; color: var(--muted)">Source de secours (images et vidéo), sans clé, une fois par semaine</span>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 2px">
+              <span style="font-size: 12px; font-weight: 600; color: var(--text)">Midjourney, Runway, Sora ?</span>
+              <span style="font-size: 11px; color: var(--muted)">Midjourney n’est mesuré par aucune arène publique. Runway et Sora ne figurent pas dans le classement Artificial Analysis actuel : ils entreront dès qu’ils y seront notés.</span>
+            </div>
+          </div>
+        </div>
+
+        <span style="font-size: 11px; color: var(--muted); line-height: 1.45">Vos réglages sont gardés sur ce téléphone. Le thème choisi s’applique aux quatre écrans.</span>
+      </div>
+    </sc-if>
+
+    <div style="{{footerBox}}">
+      <sc-if value="{{online}}" hint-placeholder-val="{{ true }}">
+        <div style="display: flex; align-items: center; gap: 8px">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--up)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M20 6 9 17l-5-5"></path></svg>
+          <span>Mis à jour : <strong style="color: var(--text)">aujourd'hui à 6 h 00</strong></span>
+        </div>
+      </sc-if>
+      <sc-if value="{{offline}}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; align-items: flex-start; gap: 8px; color: var(--warn)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 2px"><path d="M12 9v4"></path><path d="M12 17h.01"></path><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"></path></svg>
+          <span>Pas d'Internet : derniers scores gardés (mis à jour hier à 6 h 00). Nouvel essai dans 1 h.</span>
+        </div>
+      </sc-if>
+      <div style="display: flex; align-items: center; gap: 8px">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>
+        <span>Prochaine mise à jour : <strong style="color: var(--text)">demain à 6 h 00</strong></span>
+      </div>
+      <div style="display: flex; align-items: flex-start; gap: 8px">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--warn)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 2px"><path d="M3 17l6-6 4 4 8-8"></path><path d="M14 7h7v7"></path></svg>
+        <span>{{lastChange}}</span>
+      </div>
+      <span style="font-size: 11px; color: var(--faint)">Source : <a href="{{srcUrl}}" target="_blank" rel="noopener">{{srcName}}</a> · {{srcNote}}</span>
+    </div>
+
+  </sc-if>
+
+  <sc-if value="{{collapsed}}" hint-placeholder-val="{{ false }}">
+    <div style="{{footerBox}}">
+      <sc-for list="{{miniRows}}" as="m" hint-placeholder-count="4">
+        <div style="display: flex; align-items: center; gap: 8px">
+          <span style="width: 70px; font-size: 11px; color: var(--faint)">{{m.cat}}</span>
+          <span style="{{m.dotStyle}}"></span>
+          <span style="font-size: 13px; font-weight: 600; color: var(--text)">{{m.name}}</span>
+          <span style="font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{m.model}}</span>
+        </div>
+      </sc-for>
+    </div>
+  </sc-if>
+
+  <span title="Redimensionner" style="position: absolute; right: 4px; bottom: 4px; width: 16px; height: 16px; color: var(--faint); cursor: nwse-resize; display: flex">
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M14 6 6 14"></path><path d="M14 10l-4 4"></path></svg>
+  </span>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["nuit","graphite","ocean","aurore","clair"],"default":"nuit"},"horsLigne":{"editor":"boolean","default":false},"largeur":{"editor":"int","min":360,"max":720,"unit":"px","default":440},"hauteur":{"editor":"int","min":480,"max":1200,"unit":"px","default":760},"$preview":{"width":440,"height":760}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { tab: 'images', hover: -1, settings: false, collapsed: false, theme: null, opacity: 100, compact: false, onTop: true, autostart: true, bars: true };
+  }
+  renderVals() {
+    const NR = 'non renseigné';
+    const co = {
+      openai: { c: '#19C37D', company: 'OpenAI', product: 'GPT Image (dans ChatGPT), Sora', country: 'États-Unis (San Francisco)', founded: '2015', founders: 'Sam Altman, Greg Brockman, Ilya Sutskever et d’autres', about: 'Créateur de ChatGPT. Son générateur d’images GPT Image est intégré directement dans ChatGPT.' },
+      google: { c: '#4C8DF6', company: 'Google DeepMind', product: 'Nano Banana, Veo, Lyria, voix Gemini', country: 'États-Unis (Mountain View) · Royaume-Uni (Londres)', founded: '2010 (DeepMind) · Google : 1998', founders: 'Demis Hassabis, Shane Legg, Mustafa Suleyman', about: 'Le laboratoire d’IA de Google couvre tout : images (Nano Banana), vidéo (Veo), musique (Lyria) et voix.' },
+      microsoft: { c: '#FACC15', company: 'Microsoft AI', product: 'MAI-Image, Copilot', country: 'États-Unis (Redmond)', founded: 'Microsoft : 1975', founders: 'Bill Gates et Paul Allen', about: 'Microsoft développe ses propres modèles d’images MAI, disponibles dans Copilot et Bing.' },
+      bfl: { c: '#FBBF24', company: 'Black Forest Labs', product: 'FLUX', country: 'Allemagne (Fribourg-en-Brisgau)', founded: '2024', founders: 'Robin Rombach, Andreas Blattmann, Patrick Esser', about: 'Fondée par les créateurs de Stable Diffusion, elle fait les modèles FLUX, pour l’image et la vidéo.' },
+      kling: { c: '#34D399', company: 'Kuaishou', product: 'Kling', country: 'Chine (Pékin)', founded: '2011', founders: 'Su Hua et Cheng Yixiao', about: 'Plateforme chinoise de vidéos courtes, créatrice de Kling, très utilisé pour la vidéo et l’image.' },
+      xai: { c: '#C9CEDA', company: 'xAI', product: 'Grok Imagine', country: 'États-Unis (Palo Alto)', founded: '2023', founders: 'Elon Musk', about: 'Grok Imagine crée images et vidéos directement dans Grok et sur le réseau X.' },
+      canva: { c: '#22D3EE', company: 'Canva', product: 'Canva, Canva Craft', country: 'Australie (Sydney)', founded: '2013', founders: 'Melanie Perkins, Cliff Obrecht, Cameron Adams', about: 'L’outil de mise en page en ligne grand public, qui intègre son propre générateur d’images.' },
+      bytedance: { c: '#F43F5E', company: 'ByteDance', product: 'Seedream, Seedance (Dreamina)', country: 'Chine (Pékin)', founded: '2012', founders: 'Zhang Yiming', about: 'La maison mère de TikTok fait Seedream pour l’image et Seedance pour la vidéo, via son appli Dreamina.' },
+      meta: { c: '#2DD4BF', company: 'Meta', product: 'Muse', country: 'États-Unis (Menlo Park)', founded: '2004', founders: 'Mark Zuckerberg', about: 'La maison mère de Facebook et Instagram crée des images et vidéos avec ses modèles Muse.' },
+      ant: { c: '#60A5FA', company: 'Ant Group (inclusionAI)', product: 'Ming', country: 'Chine (Hangzhou)', founded: 'Ant Group : 2014', founders: 'Issue d’Alibaba (Jack Ma)', about: 'La société d’Alipay publie des modèles ouverts Ming, dont un modèle d’images pour le graphisme.' },
+      agnes: { c: '#F0ABFC', company: 'Agnes AI', product: 'Agnes Video', country: NR, founded: NR, founders: NR, about: 'Nouveau venu en tête du classement vidéo, connu pour ses prix très bas. Fiche à compléter.' },
+      utopai: { c: '#FB7185', company: 'Utopai Studios', product: 'Utopai X', country: 'États-Unis (Los Angeles)', founded: NR, founders: NR, about: 'Studio qui produit des films et séries avec l’IA et développe son propre modèle vidéo.' },
+      alibaba: { c: '#E879C9', company: 'Alibaba Cloud', product: 'Wan, Qwen-Audio', country: 'Chine (Hangzhou)', founded: 'Alibaba : 1999', founders: 'Jack Ma et ses associés', about: 'Le géant du commerce en ligne publie Wan pour la vidéo et Qwen-Audio pour les voix.' },
+      minimax: { c: '#F97316', company: 'MiniMax', product: 'Hailuo, MiniMax Music', country: 'Chine (Shanghai)', founded: '2021', founders: 'Yan Junjie', about: 'Start-up chinoise connue pour la vidéo Hailuo, la musique et les voix.' },
+      hyperflow: { c: '#A3E635', company: 'Hyperflow', product: 'Hyperflow H3', country: NR, founded: NR, founders: NR, about: 'Nouveau modèle vidéo entré dans le top 5. Fiche à compléter.' },
+      sand: { c: '#FDBA74', company: 'Sand AI', product: 'MAGI', country: 'Chine (Pékin)', founded: '2023', founders: 'Cao Yue', about: 'Start-up chinoise qui publie les modèles vidéo MAGI, en partie en accès libre.' },
+      heygen: { c: '#818CF8', company: 'HeyGen', product: 'HeyGen', country: 'États-Unis (Los Angeles)', founded: '2020', founders: 'Joshua Xu, Wayne Liang', about: 'Spécialiste des avatars et des vidéos de présentation générées, très utilisé en entreprise.' },
+      acestudio: { c: '#C084FC', company: 'ACE Studio', product: 'ACE Music, ACE-Step', country: NR, founded: NR, founders: NR, about: 'Éditeur du logiciel de chant ACE Studio et du modèle musical ouvert ACE-Step.' },
+      suno: { c: '#F5F5F4', company: 'Suno', product: 'Suno', country: 'États-Unis (Cambridge, Massachusetts)', founded: '2022', founders: 'Mikey Shulman, Georg Kucsko, Martin Camacho, Keenan Freyberg', about: 'L’outil de chansons complètes (voix et musique) le plus connu du grand public.' },
+      mureka: { c: '#818CF8', company: 'Kunlun Tech (Skywork AI)', product: 'Mureka', country: 'Chine (Pékin)', founded: 'Kunlun : 2008', founders: 'Zhou Yahui', about: 'Mureka crée des chansons avec paroles à partir d’une simple description.' },
+      migu: { c: '#38BDF8', company: 'Migu (China Mobile)', product: 'Migu Music', country: 'Chine (Pékin)', founded: NR, founders: 'Filiale de l’opérateur China Mobile', about: 'Le service de musique et vidéo de China Mobile, qui a créé son propre modèle musical.' },
+      elevenlabs: { c: '#E2E8F0', company: 'ElevenLabs', product: 'Eleven (voix), Eleven Music', country: 'Royaume-Uni (Londres) · États-Unis (New York)', founded: '2022', founders: 'Mati Staniszewski, Piotr Dąbkowski', about: 'Référence des voix de synthèse réalistes et du doublage, aussi présente en musique.' },
+      sonauto: { c: '#94A3B8', company: 'Sonauto', product: 'Melodia', country: 'États-Unis', founded: NR, founders: NR, about: 'Petit éditeur de création de chansons en ligne. Fiche à compléter.' },
+      fishaudio: { c: '#60A5FA', company: 'Fish Audio', product: 'Fish Audio', country: NR, founded: NR, founders: NR, about: 'Plateforme de voix de synthèse et de clonage de voix. Fiche à compléter.' },
+      stepfun: { c: '#A78BFA', company: 'StepFun', product: 'StepAudio', country: 'Chine (Shanghai)', founded: '2023', founders: 'Jiang Daxin', about: 'Start-up chinoise qui développe des modèles de texte, d’image et de voix.' },
+      speechify: { c: '#F472B6', company: 'Speechify', product: 'Simba', country: 'États-Unis', founded: NR, founders: 'Cliff Weitzman', about: 'Application de lecture à voix haute, qui crée ses propres voix Simba.' },
+      cartesia: { c: '#FBBF24', company: 'Cartesia', product: 'Sonic', country: 'États-Unis (San Francisco)', founded: '2023', founders: 'Karan Goel, Albert Gu et des chercheurs de Stanford', about: 'Spécialiste des voix de synthèse très rapides, pour les assistants vocaux.' },
+      smallest: { c: '#4ADE80', company: 'Smallest.ai', product: 'Lightning', country: NR, founded: NR, founders: NR, about: 'Voix de synthèse légères et rapides. Fiche à compléter.' },
+      inworld: { c: '#FB923C', company: 'Inworld AI', product: 'Realtime TTS', country: 'États-Unis (Mountain View)', founded: '2021', founders: 'Ilya Gelfenbeyn, Kylan Gibbs, Michael Ermolenko', about: 'Voix pour les jeux vidéo et les assistants qui parlent en temps réel.' },
+      breeze: { c: '#5EEAD4', company: 'BreezeBlue', product: 'Breeze TTS', country: NR, founded: NR, founders: NR, about: 'Modèle de voix en accès libre, téléchargeable gratuitement. Fiche à compléter.' }
+    };
+    // [entreprise, outil affiché, modèle, score, évolution, nouveau] — meilleur modèle de chaque outil
+    const AAI = 'Artificial Analysis';
+    const data = {
+      images: {
+        others: [['Qwen-Image', '3.0 Pro', '1089'], ['Ideogram', '4.0 Quality', '1023'], ['Leonardo', 'Lucid Origin Ultra · 103e modèle sur 121', '874'], ['Midjourney', 'pas noté par les arènes publiques', '—']],
+        caption: 'Création d’images (score Arena)', max: 1280, floor: 1040, srcName: AAI, srcUrl: 'https://artificialanalysis.ai/image/leaderboard/text-to-image', srcNote: 'Image Arena, relevé du 9 déc. 2026',
+        last: 'Dernier changement : relevé du 9 déc. 2026, GPT Image en tête.',
+        rows: [
+          ['openai', 'GPT Image', '2.6 Sunburst', 1265, 0, false], ['google', 'Nano Banana', 'Nano Banana 3', 1215, 0, false],
+          ['microsoft', 'MAI-Image', 'MAI-Image-2.7', 1212, 0, false], ['bfl', 'FLUX', 'FLUX 3.1 Image', 1184, 0, false],
+          ['kling', 'Kling', 'Kling Image 4.0', 1176, 0, false], ['xai', 'Grok Imagine', 'Image 2.0', 1166, 0, false],
+          ['canva', 'Canva', 'Canva Craft', 1154, 0, false], ['bytedance', 'Seedream', 'Seedream 5.5', 1132, 0, false],
+          ['meta', 'Meta Muse', 'Muse Image', 1125, 0, false], ['ant', 'Ming-Image', '0.2 Design', 1094, 0, false]
+        ]
+      },
+      video: {
+        others: [['Kling', 'Kling 4.0 · juste derrière', '1143'], ['Pika', 'Pika H3 Flex', '1120'], ['Veo', 'Veo 3.1', '962'], ['Runway', 'pas dans ce classement', '—'], ['Sora', 'pas dans ce classement', '—']],
+        caption: 'Création de vidéos avec son (score Arena)', max: 1190, floor: 1080, srcName: AAI, srcUrl: 'https://artificialanalysis.ai/video/leaderboard/text-to-video', srcNote: 'Video Arena, relevé du 9 déc. 2026',
+        last: 'Dernier changement : relevé du 9 déc. 2026, Agnes Video en tête.',
+        rows: [
+          ['agnes', 'Agnes Video', '3.0 Preview', 1178, 0, false], ['utopai', 'Utopai', 'Utopai X', 1172, 0, false],
+          ['alibaba', 'Wan', 'Wan 3.0', 1172, 0, false], ['minimax', 'Hailuo', 'MiniMax H3', 1163, 0, false],
+          ['hyperflow', 'Hyperflow', 'Hyperflow H3', 1156, 0, false], ['bytedance', 'Seedance', 'Seedance 2.5', 1151, 0, false],
+          ['bfl', 'FLUX', 'FLUX 3 Max', 1151, 0, false], ['google', 'Gemini Omni', 'Omni Flash 1.2', 1150, 0, false],
+          ['sand', 'MAGI', 'MAGI-2', 1149, 0, false], ['heygen', 'HeyGen', 'HeyGen Video 1', 1147, 0, false]
+        ]
+      },
+      musique: {
+        others: [['Udio', 'pas dans ce classement', '—'], ['Stable Audio', 'pas dans ce classement', '—']],
+        caption: 'Chansons avec voix (score Arena)', max: 1170, floor: 940, srcName: AAI, srcUrl: 'https://artificialanalysis.ai/music/leaderboard/vocals', srcNote: 'Music Arena, relevé du 9 déc. 2026',
+        last: 'Dernier changement : relevé du 9 déc. 2026, ACE Music passe devant Suno.',
+        rows: [
+          ['acestudio', 'ACE Music', 'ACE Music v1', 1157, 0, false], ['suno', 'Suno', 'Suno v6', 1146, 0, false],
+          ['mureka', 'Mureka', 'Mureka V9.5', 1106, 0, false], ['migu', 'Migu Music', 'v1.0', 1090, 0, false],
+          ['google', 'Lyria', 'Lyria 3.5', 1055, 0, false], ['elevenlabs', 'Eleven Music', 'v2.5', 1021, 0, false],
+          ['minimax', 'MiniMax Music', 'Music 3.0', 1000, 0, false], ['sonauto', 'Sonauto', 'Melodia v3', 967, 0, false]
+        ]
+      },
+      voix: {
+        others: [['Mistral', 'Voxtral 3 TTS', '1210']],
+        caption: 'Voix de synthèse (score Arena)', max: 1370, floor: 1150, srcName: AAI, srcUrl: 'https://artificialanalysis.ai/text-to-speech/leaderboard', srcNote: 'Speech Arena, relevé du 9 déc. 2026',
+        last: 'Dernier changement : Qwen-Audio passe devant ElevenLabs.',
+        rows: [
+          ['alibaba', 'Qwen-Audio', '3.1 TTS Plus', 1352, 0, false], ['elevenlabs', 'ElevenLabs', 'Eleven v4 Turbo', 1343, 0, false],
+          ['fishaudio', 'Fish Audio', 'S3 Pro', 1334, 0, false], ['stepfun', 'StepAudio', 'StepAudio 3 TTS', 1307, 0, false],
+          ['speechify', 'Speechify', 'Simba 3.5', 1295, 0, false], ['cartesia', 'Cartesia', 'Sonic 3.6', 1294, 0, false],
+          ['google', 'Gemini TTS', '3.8 Flash TTS', 1284, 0, false], ['smallest', 'Smallest.ai', 'Lightning V3.1 Pro', 1279, 0, false],
+          ['inworld', 'Inworld', 'Realtime TTS-2', 1273, 0, false], ['breeze', 'Breeze TTS', 'Breeze TTS 2', 1227, 0, false]
+        ]
+      }
+    };
+    const themes = {
+      nuit:     { label: 'Nuit', bg: [18, 21, 28], panel: '#0D1016', border: '#262B36', text: '#E8EAF0', muted: '#9AA1B2', faint: '#8A91A3', accent: '#9BB4FF', thumb: '#323A4C', track: '#1E232D', hover: '#1A1F2A', tabOn: '#262C3A', up: '#6FCF97', down: '#FF8A7A', warn: '#F5C04E', card: '#1B2030', cardBorder: '#343B4D', ring: 'rgba(255,255,255,0.08)' },
+      graphite: { label: 'Graphite', bg: [26, 26, 28], panel: '#141416', border: '#333338', text: '#F2F2F3', muted: '#A1A1AA', faint: '#8E8E97', accent: '#F5C04E', thumb: '#4A4A52', track: '#2B2B30', hover: '#26262B', tabOn: '#38383E', up: '#6FCF97', down: '#FF8A7A', warn: '#F5C04E', card: '#222226', cardBorder: '#3F3F46', ring: 'rgba(255,255,255,0.08)' },
+      ocean:    { label: 'Océan', bg: [9, 30, 40], panel: '#06161E', border: '#17384A', text: '#E6F4F8', muted: '#93B7C6', faint: '#80A5B4', accent: '#5EEAD4', thumb: '#215266', track: '#0F2C3A', hover: '#10303F', tabOn: '#164052', up: '#6EE7B7', down: '#FDA4AF', warn: '#FCD34D', card: '#0E2A38', cardBorder: '#215266', ring: 'rgba(255,255,255,0.10)' },
+      aurore:   { label: 'Aurore', bg: [24, 18, 36], panel: '#120D1C', border: '#2E2440', text: '#EEE8F6', muted: '#AEA0C2', faint: '#9A8DAE', accent: '#C4A1FF', thumb: '#433559', track: '#241C35', hover: '#221A31', tabOn: '#33284C', up: '#7EE2A8', down: '#FF9DA8', warn: '#FFD27A', card: '#221A33', cardBorder: '#433559', ring: 'rgba(255,255,255,0.08)' },
+      clair:    { label: 'Clair', bg: [247, 247, 250], panel: '#ECEEF3', border: '#D6DAE3', text: '#1A1D24', muted: '#4B5263', faint: '#5F6675', accent: '#3B5BDB', thumb: '#BFC5D2', track: '#E1E4EC', hover: '#E6E9F0', tabOn: '#FFFFFF', up: '#1E7F46', down: '#C2410C', warn: '#B45309', card: '#FFFFFF', cardBorder: '#D6DAE3', ring: 'rgba(0,0,0,0.22)' }
+    };
+    const themeId = this.state.theme || this.props.theme || 'nuit';
+    const T = themes[themeId] || themes.nuit;
+    const alpha = this.state.opacity / 100;
+    const hexA = (hex, a) => {
+      const n = parseInt(hex.slice(1), 16);
+      return 'rgba(' + (n >> 16) + ', ' + ((n >> 8) & 255) + ', ' + (n & 255) + ', ' + a + ')';
+    };
+    const W = this.props.largeur ?? 440;
+    const H = this.props.hauteur ?? 760;
+    const collapsed = this.state.collapsed;
+    const settingsOpen = this.state.settings && !collapsed;
+    const compact = this.state.compact;
+    const vars = '--text: ' + T.text + '; --muted: ' + T.muted + '; --faint: ' + T.faint + '; --accent: ' + T.accent + '; --thumb: ' + T.thumb + '; --up: ' + T.up + '; --warn: ' + T.warn + '; ';
+    const rootStyle = vars + 'position: relative; width: ' + W + 'px; ' + (collapsed ? '' : 'height: ' + H + 'px; ') +
+      'box-sizing: border-box; padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 12px; overflow: hidden; ' +
+      'background: rgba(' + T.bg.join(', ') + ', ' + alpha + '); ' + (alpha < 1 ? 'backdrop-filter: blur(18px) saturate(140%); ' : '') +
+      'border: 1px solid ' + T.border + '; border-radius: 18px; box-shadow: 0 18px 48px rgba(0, 0, 0, 0.35); font-family: Inter, system-ui, sans-serif; color: ' + T.text;
+    const btnBase = 'width: 40px; height: 40px; flex: none; border-radius: 12px; display: flex; align-items: center; justify-content: center; cursor: pointer; ';
+    const iconBtn = btnBase + 'border: 1px solid ' + T.border + '; background: ' + hexA(T.panel, Math.max(alpha, 0.6)) + '; color: ' + T.muted;
+    const gearBtn = btnBase + (settingsOpen ? 'border: 1px solid ' + T.accent + '; background: ' + T.tabOn + '; color: ' + T.accent : 'border: 1px solid ' + T.border + '; background: ' + hexA(T.panel, Math.max(alpha, 0.6)) + '; color: ' + T.muted);
+    const panelBox = 'display: flex; flex-direction: column; gap: 10px; padding: 12px; background: ' + hexA(T.panel, Math.max(alpha, 0.55)) + '; border: 1px solid ' + T.border + '; border-radius: 12px';
+    const footerBox = 'flex: none; display: flex; flex-direction: column; gap: 7px; padding: 12px; background: ' + hexA(T.panel, Math.max(alpha, 0.55)) + '; border: 1px solid ' + T.border + '; border-radius: 12px; font-size: 12px; color: ' + T.muted;
+    const tabsBox = 'display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 4px; background: ' + hexA(T.panel, Math.max(alpha, 0.55)) + '; border-radius: 12px; flex: none';
+
+    const cur = data[this.state.tab];
+    const hover = this.state.hover;
+    const rowH = compact ? 30 : 44;
+    const gap = compact ? 6 : 10;
+    const showBars = this.state.bars;
+    const rows = cur.rows.map((r, i) => {
+      const [key, name, model, score, delta, isNew] = r;
+      const d = co[key];
+      const pct = Math.max(4, Math.round(((score - cur.floor) / (cur.max - cur.floor)) * 100));
+      const extra = i >= 10;
+      const deltaColor = delta > 0 ? T.up : delta < 0 ? T.down : T.faint;
+      return {
+        rank: i + 1, name, model, score, isNew, showCut: i === 10,
+        aria: name + ', ' + d.company + ', rang ' + (i + 1),
+        enter: () => this.setState({ hover: i }),
+        leave: () => this.setState({ hover: -1 }),
+        toggle: () => this.setState({ hover: this.state.hover === i ? -1 : i }),
+        wrapStyle: 'all: unset; box-sizing: border-box; width: 100%; display: flex; flex-direction: column; gap: ' + (compact ? 4 : 6) + 'px; cursor: pointer; border-radius: 8px; padding: 2px 4px; margin: -2px -4px; ' +
+          (hover === i ? 'background: ' + T.hover + '; ' : '') + (extra ? 'opacity: 0.75;' : ''),
+        dotStyle: 'width: 10px; height: 10px; border-radius: 99px; flex: none; box-shadow: 0 0 0 1px ' + T.ring + '; background: ' + d.c,
+        barStyle: 'height: 100%; border-radius: 99px; width: ' + pct + '%; background: ' + d.c + (extra ? '; background-image: repeating-linear-gradient(90deg, transparent 0 6px, rgb(' + T.bg.join(', ') + ') 6px 9px)' : ''),
+        deltaText: delta > 0 ? '▲ ' + delta : delta < 0 ? '▼ ' + Math.abs(delta) : '=',
+        deltaStyle: 'width: 34px; text-align: right; font-size: 12px; font-weight: 600; color: ' + deltaColor
+      };
+    });
+    const trackStyle = showBars ? 'margin-left: 28px; height: ' + (compact ? 4 : 8) + 'px; background: ' + hexA(T.track, Math.max(alpha, 0.7)) + '; border-radius: 99px; overflow: hidden' : 'display: none';
+    const nameStyle = 'font-size: ' + (compact ? 13 : 14) + 'px; font-weight: 600; color: ' + T.text;
+    const scoreStyle = 'font-size: ' + (compact ? 13 : 14) + 'px; font-weight: 700; min-width: 40px; text-align: right; color: ' + T.text;
+    const listStyle = 'position: relative; display: flex; flex-direction: column; gap: ' + gap + 'px; padding: 2px 0 4px';
+    const listStyleInner = 'display: flex; flex-direction: column; gap: ' + gap + 'px';
+
+    let info = {};
+    let infoStyle = '';
+    const hasInfo = hover >= 0 && hover < cur.rows.length;
+    if (hasInfo) {
+      const r = cur.rows[hover];
+      const d = co[r[0]];
+      info = Object.assign({}, d, { model: r[2], dotStyle: 'width: 14px; height: 14px; border-radius: 99px; flex: none; box-shadow: 0 0 0 1px ' + T.ring + '; background: ' + d.c });
+      const step = showBars ? rowH : (compact ? 24 : 30);
+      const rowTop = hover * step + (hover >= 10 ? 24 : 0);
+      const top = hover < 4 ? rowTop + step : Math.max(0, rowTop - 230);
+      infoStyle = 'position: absolute; left: 24px; right: 0; top: ' + top + 'px; z-index: 5; box-sizing: border-box; padding: 14px; display: flex; flex-direction: column; gap: 10px; background: ' + T.card + '; border: 1px solid ' + T.cardBorder + '; border-radius: 12px; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45); pointer-events: none; font-size: 12px';
+    }
+
+    const tabDefs = [['images', 'Images'], ['video', 'Vidéo'], ['musique', 'Musique'], ['voix', 'Voix']];
+    const tabs = tabDefs.map(([id, label]) => {
+      const on = this.state.tab === id;
+      return {
+        label, on,
+        pick: () => this.setState({ tab: id, hover: -1 }),
+        style: 'height: 36px; border: none; border-radius: 9px; cursor: pointer; font-size: 12px; font-weight: 600; ' +
+          (on ? 'background: ' + T.tabOn + '; color: ' + T.text + '; box-shadow: inset 0 -2px 0 ' + T.accent : 'background: transparent; color: ' + T.muted)
+      };
+    });
+
+    const themeChoices = Object.keys(themes).map((id) => {
+      const t = themes[id];
+      const on = id === themeId;
+      return {
+        label: t.label, on, aria: 'Thème ' + t.label,
+        pick: () => this.setState({ theme: id }),
+        style: 'all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px 4px; border-radius: 10px; font-size: 11px; font-weight: 600; color: ' + (on ? T.text : T.muted) + '; border: 1px solid ' + (on ? T.accent : T.border) + '; background: ' + (on ? T.tabOn : 'transparent'),
+        previewStyle: 'width: 34px; height: 22px; border-radius: 7px; display: flex; align-items: flex-end; justify-content: flex-end; padding: 4px; box-sizing: border-box; background: rgb(' + t.bg.join(', ') + '); border: 1px solid ' + t.border,
+        accentStyle: 'width: 14px; height: 4px; border-radius: 99px; background: ' + t.accent
+      };
+    });
+
+    const mk = (key, label, hint) => {
+      const on = !!this.state[key];
+      return {
+        label, hint, on,
+        flip: () => this.setState({ [key]: !this.state[key], hover: -1 }),
+        rowStyle: 'all: unset; box-sizing: border-box; cursor: pointer; width: 100%; min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 10px; border-radius: 10px; background: ' + hexA(T.panel, Math.max(alpha, 0.55)) + '; border: 1px solid ' + T.border,
+        trackStyle: 'flex: none; width: 36px; height: 20px; border-radius: 99px; position: relative; background: ' + (on ? T.accent : T.track) + '; border: 1px solid ' + (on ? T.accent : T.border),
+        knobStyle: 'position: absolute; top: 2px; left: ' + (on ? 18 : 2) + 'px; width: 16px; height: 16px; border-radius: 99px; background: ' + (on ? '#FFFFFF' : T.faint)
+      };
+    };
+    const toggles = [
+      mk('compact', 'Mode compact', 'Lignes plus serrées, idéal en petite fenêtre'),
+      mk('bars', 'Barres de progression', 'Masquer pour ne garder que les chiffres')
+    ];
+
+    const miniRows = [['images', 'Images'], ['video', 'Vidéo'], ['musique', 'Musique'], ['voix', 'Voix']].map(([id, cat]) => {
+      const r = data[id].rows[0];
+      return { cat, name: r[1], model: r[2], dotStyle: 'width: 8px; height: 8px; border-radius: 99px; flex: none; background: ' + co[r[0]].c };
+    });
+
+    const offline = !!this.props.horsLigne;
+    return {
+      rootStyle, iconBtn, gearBtn, panelBox, footerBox, tabsBox, trackStyle, nameStyle, scoreStyle, listStyle, listStyleInner,
+      subtitle: collapsed ? 'Replié · touchez la flèche pour ouvrir' : settingsOpen ? 'Personnalisation' : 'Top 10 image, vidéo et son · touchez un outil',
+      toggleSettings: () => this.setState({ settings: !this.state.settings, collapsed: false, hover: -1 }),
+      toggleCollapse: () => this.setState({ collapsed: !this.state.collapsed, hover: -1 }),
+      collapseLabel: collapsed ? 'Déplier le widget' : 'Replier le widget',
+      chevronStyle: collapsed ? 'transform: rotate(180deg)' : '',
+      settingsOpen, expanded: !collapsed, collapsed, showList: !settingsOpen,
+      others: (cur.others || []).map(([name, note, score]) => ({ name, note, score })), hasOthers: !!(cur.others && cur.others.length),
+      tabs, rows, caption: cur.caption, lastChange: cur.last, srcName: cur.srcName, srcUrl: cur.srcUrl, srcNote: cur.srcNote,
+      hasInfo, info, infoStyle, online: !offline, offline,
+      themeChoices, toggles, miniRows,
+      opacity: this.state.opacity, opacityText: this.state.opacity + ' %',
+      setOpacity: (e) => this.setState({ opacity: Number(e.target.value) })
+    };
+  }
+}
+</script>
+</body>
+</html>

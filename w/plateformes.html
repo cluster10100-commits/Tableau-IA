@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Classement des plateformes IA</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<link rel="stylesheet" href="mobile.css">
+<script src="dc-mobile.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0B0D12}
+a{color:var(--accent);text-decoration:none;font-weight:600}a:hover{color:var(--text);text-decoration:underline}
+button{font-family:inherit}
+.tia-scroll{scrollbar-width:thin;scrollbar-color:var(--thumb) transparent}
+.tia-scroll::-webkit-scrollbar{width:6px}
+.tia-scroll::-webkit-scrollbar-track{background:transparent}
+.tia-scroll::-webkit-scrollbar-thumb{background:var(--thumb);border-radius:99px}
+.tia-scroll::-webkit-scrollbar-thumb:hover{background:var(--accent)}
+.tia-range{width:100%;accent-color:var(--accent);height:20px;margin:0}
+.tia-icon:hover{color:var(--text);border-color:var(--accent)}
+</style>
+</helmet>
+<div style="{{rootStyle}}">
+
+  <div style="display: flex; align-items: center; gap: 8px">
+    <span title="Déplacer la fenêtre" style="width: 20px; height: 40px; display: flex; align-items: center; justify-content: center; color: var(--faint); cursor: grab; flex: none">
+      <svg width="12" height="18" viewBox="0 0 12 18" fill="currentColor" aria-hidden="true"><circle cx="3" cy="3" r="1.5"></circle><circle cx="9" cy="3" r="1.5"></circle><circle cx="3" cy="9" r="1.5"></circle><circle cx="9" cy="9" r="1.5"></circle><circle cx="3" cy="15" r="1.5"></circle><circle cx="9" cy="15" r="1.5"></circle></svg>
+    </span>
+    <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+      <h1 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 21px; font-weight: 700; letter-spacing: -0.01em; color: var(--text)">Classement des plateformes IA</h1>
+      <span style="font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{subtitle}}</span>
+    </div>
+    <button class="tia-icon" aria-label="Mettre à jour maintenant" title="Mettre à jour maintenant" style="{{iconBtn}}">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7"></path><path d="M21 3v6h-6"></path></svg>
+    </button>
+    <button class="tia-icon" onClick="{{toggleSettings}}" aria-label="Personnaliser" title="Personnaliser" aria-pressed="{{settingsOpen}}" style="{{gearBtn}}">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10"></path><path d="M18 6h2"></path><circle cx="16" cy="6" r="2"></circle><path d="M4 12h4"></path><path d="M12 12h8"></path><circle cx="10" cy="12" r="2"></circle><path d="M4 18h12"></path><path d="M20 18h0"></path><circle cx="18" cy="18" r="2"></circle></svg>
+    </button>
+    <button class="tia-icon" onClick="{{toggleCollapse}}" aria-label="{{collapseLabel}}" title="{{collapseLabel}}" style="{{iconBtn}}">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="{{chevronStyle}}"><path d="m6 15 6-6 6 6"></path></svg>
+    </button>
+  </div>
+
+  <sc-if value="{{expanded}}" hint-placeholder-val="{{ true }}">
+
+    <sc-if value="{{showList}}" hint-placeholder-val="{{ true }}">
+      <div style="{{tabsBox}}">
+        <sc-for list="{{tabs}}" as="tab" hint-placeholder-count="4">
+          <button onClick="{{tab.pick}}" aria-pressed="{{tab.on}}" style="{{tab.style}}">{{tab.label}}</button>
+        </sc-for>
+      </div>
+
+      <div style="display: flex; justify-content: space-between; font-size: 11px; color: var(--faint); padding: 0 2px">
+        <span>{{caption}}</span>
+        <span>vs mois dernier</span>
+      </div>
+
+      <div class="tia-scroll" style="flex: 1; min-height: 0; overflow-y: auto; margin-right: -10px; padding-right: 10px">
+        <div style="{{listStyle}}">
+          <sc-for list="{{rows}}" as="row" hint-placeholder-count="11">
+            <div style="{{listStyleInner}}">
+              <sc-if value="{{row.showCut}}" hint-placeholder-val="{{ false }}">
+                <div style="display: flex; align-items: center; gap: 8px; font-size: 10px; font-weight: 600; letter-spacing: 0.06em; color: var(--warn)">
+                  <span style="flex: 1; border-top: 1px dashed var(--warn); opacity: 0.45"></span>
+                  <span>AU PIED DU TOP 10 · ÉCART &lt; 2 %</span>
+                  <span style="flex: 1; border-top: 1px dashed var(--warn); opacity: 0.45"></span>
+                </div>
+              </sc-if>
+              <button onMouseEnter="{{row.enter}}" onMouseLeave="{{row.leave}}" onClick="{{row.toggle}}" aria-label="{{row.aria}}" style="{{row.wrapStyle}}">
+                <div style="display: flex; align-items: center; gap: 10px">
+                  <span style="width: 18px; font-size: 13px; font-weight: 600; color: var(--faint); text-align: right">{{row.rank}}</span>
+                  <span style="{{row.dotStyle}}"></span>
+                  <div style="flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 6px">
+                    <span style="{{nameStyle}}">{{row.name}}</span>
+                    <span style="font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{row.model}}</span>
+                    <sc-if value="{{row.isNew}}" hint-placeholder-val="{{ false }}">
+                      <span style="font-size: 10px; font-weight: 700; color: #0B0D12; background: var(--warn); border-radius: 6px; padding: 2px 6px">NOUVEAU</span>
+                    </sc-if>
+                  </div>
+                  <span style="{{scoreStyle}}">{{row.score}}</span>
+                  <span style="{{row.deltaStyle}}">{{row.deltaText}}</span>
+                </div>
+                <div style="{{trackStyle}}">
+                  <div style="{{row.barStyle}}"></div>
+                </div>
+              </button>
+            </div>
+          </sc-for>
+
+          <sc-if value="{{hasOthers}}" hint-placeholder-val="{{ true }}">
+            <div style="display: flex; flex-direction: column; gap: 6px; margin-top: 6px">
+              <div style="display: flex; align-items: center; gap: 8px; font-size: 10px; font-weight: 600; letter-spacing: 0.06em; color: var(--faint)">
+                <span style="flex: 1; border-top: 1px solid var(--thumb)"></span>
+                <span>AUTRES PLATEFORMES CONNUES</span>
+                <span style="flex: 1; border-top: 1px solid var(--thumb)"></span>
+              </div>
+              <sc-for list="{{others}}" as="o" hint-placeholder-count="4">
+                <div style="display: flex; align-items: baseline; gap: 6px; padding: 0 4px 0 28px; font-size: 12px">
+                  <span style="font-weight: 600; color: var(--text)">{{o.name}}</span>
+                  <span style="flex: 1; min-width: 0; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{o.note}}</span>
+                  <span style="font-weight: 600; color: var(--muted)">{{o.score}}</span>
+                </div>
+              </sc-for>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{hasInfo}}" hint-placeholder-val="{{ false }}">
+            <div style="{{infoStyle}}">
+              <div style="display: flex; align-items: center; gap: 10px">
+                <span style="{{info.dotStyle}}"></span>
+                <div style="display: flex; flex-direction: column; gap: 1px">
+                  <strong style="font-size: 15px; color: var(--text)">{{info.company}}</strong>
+                  <span style="font-size: 11px; color: var(--muted)">{{info.product}}</span>
+                </div>
+              </div>
+              <div style="display: grid; grid-template-columns: 78px minmax(0, 1fr); row-gap: 6px; column-gap: 8px; font-size: 12px; color: var(--text)">
+                <span style="color: var(--faint)">Pays, ville</span><span>{{info.country}}</span>
+                <span style="color: var(--faint)">Fondée en</span><span>{{info.founded}}</span>
+                <span style="color: var(--faint)">Fondateurs</span><span>{{info.founders}}</span>
+                <span style="color: var(--faint)">Visites</span><span>{{info.visits}}</span>
+              </div>
+              <p style="margin: 0; font-size: 12px; line-height: 1.45; color: var(--muted)">{{info.about}}</p>
+              <div style="display: flex; flex-direction: column; gap: 5px; padding-top: 8px; border-top: 1px solid var(--thumb)">
+                <span style="font-size: 10px; font-weight: 600; letter-spacing: 0.06em; color: var(--faint)">MODÈLES UTILISÉS</span>
+                <sc-for list="{{info.models}}" as="mm" hint-placeholder-count="3">
+                  <div style="display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: 8px; font-size: 12px; line-height: 1.4">
+                    <span style="color: var(--accent); font-weight: 600">{{mm.kind}}</span>
+                    <span style="color: var(--text)">{{mm.list}}</span>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+          </sc-if>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{settingsOpen}}" hint-placeholder-val="{{ false }}">
+      <div class="tia-scroll" style="flex: 1; min-height: 0; overflow-y: auto; margin-right: -10px; padding-right: 10px; display: flex; flex-direction: column; gap: 16px">
+
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.06em; color: var(--faint)">THÈME</span>
+          <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px">
+            <sc-for list="{{themeChoices}}" as="th" hint-placeholder-count="5">
+              <button onClick="{{th.pick}}" aria-pressed="{{th.on}}" aria-label="{{th.aria}}" style="{{th.style}}">
+                <span style="{{th.previewStyle}}">
+                  <span style="{{th.accentStyle}}"></span>
+                </span>
+                <span>{{th.label}}</span>
+              </button>
+            </sc-for>
+          </div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <div style="display: flex; justify-content: space-between; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; color: var(--faint)">
+            <label for="tia-opacity">TRANSPARENCE DU FOND</label>
+            <span style="color: var(--text)">{{opacityText}}</span>
+          </div>
+          <input id="tia-opacity" class="tia-range" type="range" min="35" max="100" step="5" value="{{opacity}}" onChange="{{setOpacity}}">
+          <span style="font-size: 11px; color: var(--muted)">À gauche, le fond d’écran se voit à travers le widget.</span>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.06em; color: var(--faint)">AFFICHAGE ET FENÊTRE</span>
+          <sc-for list="{{toggles}}" as="t" hint-placeholder-count="4">
+            <button onClick="{{t.flip}}" aria-pressed="{{t.on}}" style="{{t.rowStyle}}">
+              <span style="display: flex; flex-direction: column; gap: 2px; text-align: left">
+                <span style="font-size: 13px; font-weight: 600; color: var(--text)">{{t.label}}</span>
+                <span style="font-size: 11px; color: var(--muted)">{{t.hint}}</span>
+              </span>
+              <span style="{{t.trackStyle}}"><span style="{{t.knobStyle}}"></span></span>
+            </button>
+          </sc-for>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.06em; color: var(--faint)">SOURCES DES DONNÉES</span>
+          <div style="{{panelBox}}">
+            <div style="display: flex; flex-direction: column; gap: 2px">
+              <a href="https://www.similarweb.com/website/higgsfield.ai/" target="_blank" rel="noopener">Similarweb · visites par mois</a>
+              <span style="font-size: 11px; color: var(--muted)">Le classement : combien de visites chaque plateforme reçoit dans le mois. Page publique gratuite pour chaque site, chiffres estimés, mis à jour une fois par mois.</span>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 2px">
+              <a href="https://a16z.com/100-gen-ai-apps-7/" target="_blank" rel="noopener">a16z · Top 100 des applis d’IA</a>
+              <span style="font-size: 11px; color: var(--muted)">Contrôle deux fois par an : la même mesure Similarweb, vérifiée par un grand fonds d’investissement.</span>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 2px">
+              <span style="font-size: 12px; font-weight: 600; color: var(--text)">Qu’est-ce qu’une plateforme ?</span>
+              <span style="font-size: 11px; color: var(--muted)">Un site qui vous donne, au même endroit, des modèles de plusieurs fabricants (par exemple Kling, Veo et Nano Banana chez Leonardo). Kling ou Dreamina, qui n’offrent que leurs propres modèles, vont dans le classement des outils.</span>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 2px">
+              <span style="font-size: 12px; font-weight: 600; color: var(--text)">Pourquoi pas de votes à l’aveugle ?</span>
+              <span style="font-size: 11px; color: var(--muted)">Aucune arène ne compare les plateformes entre elles : deux plateformes qui utilisent Veo donnent la même vidéo. On mesure donc ce que les gens choisissent vraiment, avec leurs visites.</span>
+            </div>
+          </div>
+        </div>
+
+        <span style="font-size: 11px; color: var(--muted); line-height: 1.45">Vos réglages sont gardés sur ce téléphone. Le thème choisi s’applique aux quatre écrans.</span>
+      </div>
+    </sc-if>
+
+    <div style="{{footerBox}}">
+      <sc-if value="{{online}}" hint-placeholder-val="{{ true }}">
+        <div style="display: flex; align-items: center; gap: 8px">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--up)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M20 6 9 17l-5-5"></path></svg>
+          <span>Mis à jour : <strong style="color: var(--text)">le 9 déc. 2026</strong> (chiffres de novembre)</span>
+        </div>
+      </sc-if>
+      <sc-if value="{{offline}}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; align-items: flex-start; gap: 8px; color: var(--warn)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 2px"><path d="M12 9v4"></path><path d="M12 17h.01"></path><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"></path></svg>
+          <span>Pas d'Internet : derniers chiffres gardés (relevé du 9 déc.). Nouvel essai dans 1 h.</span>
+        </div>
+      </sc-if>
+      <div style="display: flex; align-items: center; gap: 8px">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>
+        <span>Prochaine mise à jour : <strong style="color: var(--text)">vers le 10 janvier</strong> (1 fois par mois)</span>
+      </div>
+      <div style="display: flex; align-items: flex-start; gap: 8px">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--warn)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 2px"><path d="M3 17l6-6 4 4 8-8"></path><path d="M14 7h7v7"></path></svg>
+        <span>{{lastChange}}</span>
+      </div>
+      <span style="font-size: 11px; color: var(--faint)">Source : <a href="{{srcUrl}}" target="_blank" rel="noopener">{{srcName}}</a> · {{srcNote}}</span>
+    </div>
+
+  </sc-if>
+
+  <sc-if value="{{collapsed}}" hint-placeholder-val="{{ false }}">
+    <div style="{{footerBox}}">
+      <sc-for list="{{miniRows}}" as="m" hint-placeholder-count="4">
+        <div style="display: flex; align-items: center; gap: 8px">
+          <span style="width: 70px; font-size: 11px; color: var(--faint)">{{m.cat}}</span>
+          <span style="{{m.dotStyle}}"></span>
+          <span style="font-size: 13px; font-weight: 600; color: var(--text)">{{m.name}}</span>
+          <span style="font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{m.model}}</span>
+        </div>
+      </sc-for>
+    </div>
+  </sc-if>
+
+  <span title="Redimensionner" style="position: absolute; right: 4px; bottom: 4px; width: 16px; height: 16px; color: var(--faint); cursor: nwse-resize; display: flex">
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M14 6 6 14"></path><path d="M14 10l-4 4"></path></svg>
+  </span>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["nuit","graphite","ocean","aurore","clair"],"default":"nuit"},"horsLigne":{"editor":"boolean","default":false},"largeur":{"editor":"int","min":360,"max":720,"unit":"px","default":440},"hauteur":{"editor":"int","min":480,"max":1200,"unit":"px","default":760},"$preview":{"width":440,"height":760}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { tab: 'global', hover: -1, settings: false, collapsed: false, theme: null, opacity: 100, compact: false, onTop: true, autostart: true, bars: true };
+  }
+  renderVals() {
+    const NR = 'non renseigné';
+    // Fiches : entreprise, modèles proposés (I = image, V = vidéo, S = son), visites Similarweb [millions, évolution %, mois]
+    const co = {
+      canva: { c: '#22D3EE', company: 'Canva', product: 'Canva AI, Dream Lab · propriétaire de Leonardo', country: 'Australie (Sydney)', founded: '2013', founders: 'Melanie Perkins, Cliff Obrecht, Cameron Adams', about: 'L’outil de mise en page en ligne le plus utilisé au monde. Le chiffre compte tout le site, pas seulement la partie IA.', I: 'Dream Lab (Leonardo Phoenix, Lucid)', V: 'Veo (Google)', S: '' , v: [929.1, -2.7, 'novembre 2026'] },
+      elevenlabs: { c: '#E2E8F0', company: 'ElevenLabs', product: 'ElevenLabs, Image & Video', country: 'Royaume-Uni (Londres) · États-Unis (New York)', founded: '2022', founders: 'Mati Staniszewski, Piotr Dąbkowski', about: 'Né dans la voix de synthèse, il propose maintenant aussi les grands modèles d’image et de vidéo des autres.', I: 'Nano Banana, FLUX, Seedream, GPT Image', V: 'Veo, Sora, Kling, Wan, Seedance', S: 'Eleven v4, Eleven Music (maison)', v: [52.1, 22.8, 'novembre 2026'] },
+      higgsfield: { c: '#A3E635', company: 'Higgsfield AI', product: 'Higgsfield', country: 'États-Unis (San Francisco)', founded: '2023', founders: 'Alex Mashrabov', about: 'La plateforme vidéo qui monte le plus vite chez les créateurs, avec des effets de caméra prêts à l’emploi.', I: 'Soul 2.0 (maison), Nano Banana, FLUX 2, GPT Image, Seedream', V: 'Sora 2, Veo 3.1, Kling 3.0, Wan, Seedance 2.0, Grok Imagine (avec son)', S: '', v: [48.0, 1.9, 'novembre 2026'] },
+      adobe: { c: '#FF6B5E', company: 'Adobe', product: 'Firefly, Firefly Boards', country: 'États-Unis (San José)', founded: '1982 · Firefly : 2023', founders: 'John Warnock, Charles Geschke', about: 'L’éditeur de Photoshop réunit dans Firefly ses propres modèles et ceux de ses partenaires.', I: 'Firefly (maison), Nano Banana, GPT Image 2.6, FLUX 3, MAI Image', V: 'Veo 3.1, Kling 4.0, Seedance 2.5, Luma Ray3, Runway Gen-4.5', S: 'ElevenLabs v4', v: [23.0, 11.6, 'septembre 2026'] },
+      seaart: { c: '#F472B6', company: 'SeaArt AI', product: 'SeaArt', country: NR, founded: NR, founders: NR, about: 'Grande communauté d’images, très populaire en Asie, avec des milliers de modèles partagés. Fiche à compléter.', I: 'Stable Diffusion, FLUX et modèles de la communauté', V: 'Kling, Wan, Hailuo (à vérifier)', S: '', v: [15.7, 0.6, 'octobre 2026'] },
+      openart: { c: '#60A5FA', company: 'OpenArt', product: 'OpenArt', country: 'États-Unis (San Francisco)', founded: '2022', founders: 'Coco Mao, John Qiao', about: 'Studio tout-en-un pour images, vidéos et histoires avec personnages qui restent les mêmes d’une scène à l’autre.', I: 'FLUX, Nano Banana, GPT Image, Seedream', V: 'Kling, Veo, Sora, Wan, Seedance, Hailuo', S: '', v: [12.4, 15.8, 'octobre 2026'] },
+      artlist: { c: '#FBBF24', company: 'Artlist', product: 'Artlist AI Toolkit', country: 'Israël (Tel-Aviv)', founded: '2016', founders: NR, about: 'Banque de musiques et vidéos pour vidéastes, qui a ajouté une boîte à outils IA. Le chiffre compte tout le site.', I: 'Nano Banana, FLUX, Seedream', V: 'Veo, Kling, Sora, Seedance', S: 'voix off IA, banque de musique', v: [12.3, 7.7, 'octobre 2026'] },
+      invideo: { c: '#C084FC', company: 'invideo', product: 'invideo AI', country: 'Inde (Mumbai) · États-Unis (San Francisco)', founded: '2017', founders: 'Sanket Shah et ses associés', about: 'Fait une vidéo complète (images, voix, musique, montage) à partir d’une simple idée écrite.', I: '', V: 'Veo, Sora, Kling, Seedance', S: 'voix off et musique IA', v: [6.9, 4.6, 'octobre 2026'] },
+      leonardo: { c: '#FB923C', company: 'Leonardo.Ai (groupe Canva)', product: 'Leonardo', country: 'Australie (Sydney)', founded: '2022 · racheté par Canva en 2024', founders: 'J.J. Fiasson, Jachin Bhasme, Chris Gillis', about: 'Ses propres modèles d’image, plus les meilleurs modèles vidéo du marché, comme Kling et Veo.', I: 'Lucid Origin, Phoenix (maison), FLUX, GPT Image, Nano Banana, Seedream', V: 'Motion 2.0 (maison), Kling, Veo 3, Seedance, Hailuo', S: '', v: [6.8, -11.1, 'novembre 2026'] },
+      civitai: { c: '#2DD4BF', company: 'Civitai', product: 'Civitai', country: 'États-Unis (Boise, Idaho)', founded: '2022', founders: 'Justin Maier', about: 'Le grand rendez-vous des modèles libres : la communauté y partage et y fait tourner des milliers de modèles.', I: 'milliers de modèles libres (Stable Diffusion, FLUX…)', V: 'Wan, Hunyuan Video', S: '', v: [6.8, -2.1, 'novembre 2026'] },
+      pollo: { c: '#F0ABFC', company: 'Pollo AI', product: 'Pollo AI', country: NR, founded: NR, founders: NR, about: 'Rassemble presque tous les modèles vidéo du moment sous un seul abonnement. Fiche à compléter.', I: 'FLUX, GPT Image', V: 'Kling, Veo, Sora, Hailuo, PixVerse, Vidu, Wan', S: '', v: [6.6, -1.1, 'novembre 2026'] },
+      runway: { c: '#E879C9', company: 'Runway', product: 'Runway', country: 'États-Unis (New York)', founded: '2018', founders: 'Cristóbal Valenzuela, Alejandro Matamala, Anastasis Germanidis', about: 'Pionnier de la vidéo IA, il accueille depuis février 2026 des modèles d’autres fabricants.', I: 'Gen-4 (maison), GPT Image', V: 'Gen-4.5, Aleph (maison), Kling 3.0, Wan', S: '', v: [6.3, -15.5, 'novembre 2026'] },
+      krea: { c: '#94A3B8', company: 'Krea', product: 'Krea', country: 'États-Unis (San Francisco)', founded: '2022', founders: 'Victor Perez, Diego Rodriguez', about: 'Connu pour la création d’images en temps réel pendant qu’on dessine.', I: 'Krea (maison), FLUX, Nano Banana, GPT Image', V: 'Kling, Veo, Wan, Hailuo', S: '', v: [4.9, 6.2, 'novembre 2026'] }
+    };
+    const order = ['canva', 'elevenlabs', 'higgsfield', 'adobe', 'seaart', 'openart', 'artlist', 'invideo', 'leonardo', 'civitai', 'pollo', 'runway', 'krea'];
+    const label = { canva: 'Canva', elevenlabs: 'ElevenLabs', higgsfield: 'Higgsfield', adobe: 'Adobe Firefly', seaart: 'SeaArt', openart: 'OpenArt', artlist: 'Artlist', invideo: 'invideo', leonardo: 'Leonardo', civitai: 'Civitai', pollo: 'Pollo AI', runway: 'Runway', krea: 'Krea' };
+    const short = (s) => s ? s.split(', ').slice(0, 3).join(', ').replace(/ \(maison\)/g, '') : '';
+    const SW = 'Similarweb';
+    const tabInfo = {
+      global: { field: null, caption: 'Visites par mois (millions)', last: 'Plus forte hausse : ElevenLabs (+23 % en un mois).' },
+      images: { field: 'I', caption: 'Plateformes pour créer des images', last: 'Plus forte hausse : OpenArt (+16 %). Plus forte baisse : Leonardo (−11 %).' },
+      video: { field: 'V', caption: 'Plateformes pour créer des vidéos', last: 'Plus forte hausse : OpenArt (+16 %). Runway recule (−15 %) et sort du top 10.' },
+      son: { field: 'S', caption: 'Plateformes avec voix ou musique', last: 'Seules 4 plateformes proposent des modèles de son.' }
+    };
+    const others = {
+      global: [['Pollo AI', 'à 3 % du 10e', '6,6 M'], ['Runway', 'runwayml.com', '6,3 M'], ['Krea', '', '4,9 M'], ['Freepik', 'chiffre Similarweb incohérent ce mois-ci', '—'], ['Kling, Dreamina', 'un seul fabricant : classement des outils', '—']],
+      images: [['Runway', '', '6,3 M'], ['Krea', '', '4,9 M'], ['Freepik', 'chiffre incohérent ce mois-ci', '—']],
+      video: [['Pollo AI', '', '6,6 M'], ['Runway', '', '6,3 M'], ['Krea', '', '4,9 M'], ['Freepik', 'chiffre incohérent ce mois-ci', '—']],
+      son: [['Suno, Udio', 'un seul fabricant : classement des outils', '—']]
+    };
+    const fmtM = (x) => (x >= 100 ? Math.round(x) : x.toFixed(1).replace('.', ',')) + ' M';
+    const themes = {
+      nuit:     { label: 'Nuit', bg: [18, 21, 28], panel: '#0D1016', border: '#262B36', text: '#E8EAF0', muted: '#9AA1B2', faint: '#8A91A3', accent: '#9BB4FF', thumb: '#323A4C', track: '#1E232D', hover: '#1A1F2A', tabOn: '#262C3A', up: '#6FCF97', down: '#FF8A7A', warn: '#F5C04E', card: '#1B2030', cardBorder: '#343B4D', ring: 'rgba(255,255,255,0.08)' },
+      graphite: { label: 'Graphite', bg: [26, 26, 28], panel: '#141416', border: '#333338', text: '#F2F2F3', muted: '#A1A1AA', faint: '#8E8E97', accent: '#F5C04E', thumb: '#4A4A52', track: '#2B2B30', hover: '#26262B', tabOn: '#38383E', up: '#6FCF97', down: '#FF8A7A', warn: '#F5C04E', card: '#222226', cardBorder: '#3F3F46', ring: 'rgba(255,255,255,0.08)' },
+      ocean:    { label: 'Océan', bg: [9, 30, 40], panel: '#06161E', border: '#17384A', text: '#E6F4F8', muted: '#93B7C6', faint: '#80A5B4', accent: '#5EEAD4', thumb: '#215266', track: '#0F2C3A', hover: '#10303F', tabOn: '#164052', up: '#6EE7B7', down: '#FDA4AF', warn: '#FCD34D', card: '#0E2A38', cardBorder: '#215266', ring: 'rgba(255,255,255,0.10)' },
+      aurore:   { label: 'Aurore', bg: [24, 18, 36], panel: '#120D1C', border: '#2E2440', text: '#EEE8F6', muted: '#AEA0C2', faint: '#9A8DAE', accent: '#C4A1FF', thumb: '#433559', track: '#241C35', hover: '#221A31', tabOn: '#33284C', up: '#7EE2A8', down: '#FF9DA8', warn: '#FFD27A', card: '#221A33', cardBorder: '#433559', ring: 'rgba(255,255,255,0.08)' },
+      clair:    { label: 'Clair', bg: [247, 247, 250], panel: '#ECEEF3', border: '#D6DAE3', text: '#1A1D24', muted: '#4B5263', faint: '#5F6675', accent: '#3B5BDB', thumb: '#BFC5D2', track: '#E1E4EC', hover: '#E6E9F0', tabOn: '#FFFFFF', up: '#1E7F46', down: '#C2410C', warn: '#B45309', card: '#FFFFFF', cardBorder: '#D6DAE3', ring: 'rgba(0,0,0,0.22)' }
+    };
+    const themeId = this.state.theme || this.props.theme || 'nuit';
+    const T = themes[themeId] || themes.nuit;
+    const alpha = this.state.opacity / 100;
+    const hexA = (hex, a) => {
+      const n = parseInt(hex.slice(1), 16);
+      return 'rgba(' + (n >> 16) + ', ' + ((n >> 8) & 255) + ', ' + (n & 255) + ', ' + a + ')';
+    };
+    const W = this.props.largeur ?? 440;
+    const H = this.props.hauteur ?? 760;
+    const collapsed = this.state.collapsed;
+    const settingsOpen = this.state.settings && !collapsed;
+    const compact = this.state.compact;
+    const vars = '--text: ' + T.text + '; --muted: ' + T.muted + '; --faint: ' + T.faint + '; --accent: ' + T.accent + '; --thumb: ' + T.thumb + '; --up: ' + T.up + '; --warn: ' + T.warn + '; ';
+    const rootStyle = vars + 'position: relative; width: ' + W + 'px; ' + (collapsed ? '' : 'height: ' + H + 'px; ') +
+      'box-sizing: border-box; padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 12px; overflow: hidden; ' +
+      'background: rgba(' + T.bg.join(', ') + ', ' + alpha + '); ' + (alpha < 1 ? 'backdrop-filter: blur(18px) saturate(140%); ' : '') +
+      'border: 1px solid ' + T.border + '; border-radius: 18px; box-shadow: 0 18px 48px rgba(0, 0, 0, 0.35); font-family: Inter, system-ui, sans-serif; color: ' + T.text;
+    const btnBase = 'width: 40px; height: 40px; flex: none; border-radius: 12px; display: flex; align-items: center; justify-content: center; cursor: pointer; ';
+    const iconBtn = btnBase + 'border: 1px solid ' + T.border + '; background: ' + hexA(T.panel, Math.max(alpha, 0.6)) + '; color: ' + T.muted;
+    const gearBtn = btnBase + (settingsOpen ? 'border: 1px solid ' + T.accent + '; background: ' + T.tabOn + '; color: ' + T.accent : 'border: 1px solid ' + T.border + '; background: ' + hexA(T.panel, Math.max(alpha, 0.6)) + '; color: ' + T.muted);
+    const panelBox = 'display: flex; flex-direction: column; gap: 10px; padding: 12px; background: ' + hexA(T.panel, Math.max(alpha, 0.55)) + '; border: 1px solid ' + T.border + '; border-radius: 12px';
+    const footerBox = 'flex: none; display: flex; flex-direction: column; gap: 7px; padding: 12px; background: ' + hexA(T.panel, Math.max(alpha, 0.55)) + '; border: 1px solid ' + T.border + '; border-radius: 12px; font-size: 12px; color: ' + T.muted;
+    const tabsBox = 'display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 4px; background: ' + hexA(T.panel, Math.max(alpha, 0.55)) + '; border-radius: 12px; flex: none';
+
+    // Liste du top 10 pour un onglet : plateformes qui font ce type de création, triées par visites.
+    // Règle : 10 premières + toute plateforme à moins de 2 % du 10e (barre hachurée).
+    const listFor = (tabId) => {
+      const f = tabInfo[tabId].field;
+      const keys = order.filter((k) => !f || co[k][f]).sort((a, b) => co[b].v[0] - co[a].v[0]);
+      const top = keys.slice(0, 10);
+      const tenth = top.length === 10 ? co[top[9]].v[0] : 0;
+      keys.slice(10).forEach((k) => { if (tenth && (tenth - co[k].v[0]) / tenth < 0.02) top.push(k); });
+      return top;
+    };
+    const tabId = this.state.tab;
+    const cur = tabInfo[tabId];
+    const keys = listFor(tabId);
+    const hover = this.state.hover;
+    const rowH = compact ? 30 : 44;
+    const gap = compact ? 6 : 10;
+    const showBars = this.state.bars;
+    // Barres sur une échelle logarithmique : Canva (929 M) écraserait sinon toutes les autres.
+    const lg = (x) => Math.log10(x);
+    const lo = lg(3), hi = lg(1000);
+    const rows = keys.map((key, i) => {
+      const d = co[key];
+      const [visits, delta] = d.v;
+      const pct = Math.max(4, Math.round(((lg(visits) - lo) / (hi - lo)) * 100));
+      const extra = i >= 10;
+      const dr = Math.round(delta);
+      const deltaColor = dr > 0 ? T.up : dr < 0 ? T.down : T.faint;
+      const f = cur.field;
+      return {
+        rank: i + 1, name: label[key], model: short(f ? d[f] : (d.V || d.I)), score: fmtM(visits), isNew: false, showCut: i === 10,
+        aria: label[key] + ', ' + d.company + ', rang ' + (i + 1) + ', ' + fmtM(visits) + ' de visites',
+        enter: () => this.setState({ hover: i }),
+        leave: () => this.setState({ hover: -1 }),
+        toggle: () => this.setState({ hover: this.state.hover === i ? -1 : i }),
+        wrapStyle: 'all: unset; box-sizing: border-box; width: 100%; display: flex; flex-direction: column; gap: ' + (compact ? 4 : 6) + 'px; cursor: pointer; border-radius: 8px; padding: 2px 4px; margin: -2px -4px; ' +
+          (hover === i ? 'background: ' + T.hover + '; ' : '') + (extra ? 'opacity: 0.75;' : ''),
+        dotStyle: 'width: 10px; height: 10px; border-radius: 99px; flex: none; box-shadow: 0 0 0 1px ' + T.ring + '; background: ' + d.c,
+        barStyle: 'height: 100%; border-radius: 99px; width: ' + pct + '%; background: ' + d.c + (extra ? '; background-image: repeating-linear-gradient(90deg, transparent 0 6px, rgb(' + T.bg.join(', ') + ') 6px 9px)' : ''),
+        deltaText: dr > 0 ? '▲ ' + dr + ' %' : dr < 0 ? '▼ ' + Math.abs(dr) + ' %' : '=',
+        deltaStyle: 'width: 50px; flex: none; text-align: right; font-size: 12px; font-weight: 600; white-space: nowrap; color: ' + deltaColor
+      };
+    });
+    const trackStyle = showBars ? 'margin-left: 28px; height: ' + (compact ? 4 : 8) + 'px; background: ' + hexA(T.track, Math.max(alpha, 0.7)) + '; border-radius: 99px; overflow: hidden' : 'display: none';
+    const nameStyle = 'font-size: ' + (compact ? 13 : 14) + 'px; font-weight: 600; white-space: nowrap; color: ' + T.text;
+    const scoreStyle = 'font-size: ' + (compact ? 13 : 14) + 'px; font-weight: 700; min-width: 54px; flex: none; text-align: right; white-space: nowrap; color: ' + T.text;
+    const listStyle = 'position: relative; display: flex; flex-direction: column; gap: ' + gap + 'px; padding: 2px 0 4px';
+    const listStyleInner = 'display: flex; flex-direction: column; gap: ' + gap + 'px';
+
+    let info = {};
+    let infoStyle = '';
+    const hasInfo = hover >= 0 && hover < keys.length;
+    if (hasInfo) {
+      const d = co[keys[hover]];
+      const [visits, delta, month] = d.v;
+      const models = [['Image', d.I], ['Vidéo', d.V], ['Son', d.S]].filter((m) => m[1]).map(([kind, list]) => ({ kind, list }));
+      info = Object.assign({}, d, {
+        models,
+        visits: fmtM(visits) + ' en ' + month + ' (' + (delta > 0 ? '+' : '−') + String(Math.abs(delta)).replace('.', ',') + ' %)',
+        dotStyle: 'width: 14px; height: 14px; border-radius: 99px; flex: none; box-shadow: 0 0 0 1px ' + T.ring + '; background: ' + d.c
+      });
+      const step = showBars ? rowH : (compact ? 24 : 30);
+      const rowTop = hover * step + (hover >= 10 ? 24 : 0);
+      const top = hover < 7 ? rowTop + step : Math.max(0, rowTop - 320);
+      infoStyle = 'position: absolute; left: 24px; right: 0; top: ' + top + 'px; z-index: 5; box-sizing: border-box; padding: 14px; display: flex; flex-direction: column; gap: 10px; background: ' + T.card + '; border: 1px solid ' + T.cardBorder + '; border-radius: 12px; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45); pointer-events: none; font-size: 12px';
+    }
+
+    const tabDefs = [['global', 'Global'], ['images', 'Images'], ['video', 'Vidéo'], ['son', 'Son']];
+    const tabs = tabDefs.map(([id, lab]) => {
+      const on = tabId === id;
+      return {
+        label: lab, on,
+        pick: () => this.setState({ tab: id, hover: -1 }),
+        style: 'height: 36px; border: none; border-radius: 9px; cursor: pointer; font-size: 12px; font-weight: 600; ' +
+          (on ? 'background: ' + T.tabOn + '; color: ' + T.text + '; box-shadow: inset 0 -2px 0 ' + T.accent : 'background: transparent; color: ' + T.muted)
+      };
+    });
+
+    const themeChoices = Object.keys(themes).map((id) => {
+      const t = themes[id];
+      const on = id === themeId;
+      return {
+        label: t.label, on, aria: 'Thème ' + t.label,
+        pick: () => this.setState({ theme: id }),
+        style: 'all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px 4px; border-radius: 10px; font-size: 11px; font-weight: 600; color: ' + (on ? T.text : T.muted) + '; border: 1px solid ' + (on ? T.accent : T.border) + '; background: ' + (on ? T.tabOn : 'transparent'),
+        previewStyle: 'width: 34px; height: 22px; border-radius: 7px; display: flex; align-items: flex-end; justify-content: flex-end; padding: 4px; box-sizing: border-box; background: rgb(' + t.bg.join(', ') + '); border: 1px solid ' + t.border,
+        accentStyle: 'width: 14px; height: 4px; border-radius: 99px; background: ' + t.accent
+      };
+    });
+
+    const mk = (key, lab, hint) => {
+      const on = !!this.state[key];
+      return {
+        label: lab, hint, on,
+        flip: () => this.setState({ [key]: !this.state[key], hover: -1 }),
+        rowStyle: 'all: unset; box-sizing: border-box; cursor: pointer; width: 100%; min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 10px; border-radius: 10px; background: ' + hexA(T.panel, Math.max(alpha, 0.55)) + '; border: 1px solid ' + T.border,
+        trackStyle: 'flex: none; width: 36px; height: 20px; border-radius: 99px; position: relative; background: ' + (on ? T.accent : T.track) + '; border: 1px solid ' + (on ? T.accent : T.border),
+        knobStyle: 'position: absolute; top: 2px; left: ' + (on ? 18 : 2) + 'px; width: 16px; height: 16px; border-radius: 99px; background: ' + (on ? '#FFFFFF' : T.faint)
+      };
+    };
+    const toggles = [
+      mk('compact', 'Mode compact', 'Lignes plus serrées, idéal en petite fenêtre'),
+      mk('bars', 'Barres de progression', 'Masquer pour ne garder que les chiffres')
+    ];
+
+    const miniRows = tabDefs.map(([id, cat]) => {
+      const k = listFor(id)[0];
+      return { cat, name: label[k], model: fmtM(co[k].v[0]) + ' de visites', dotStyle: 'width: 8px; height: 8px; border-radius: 99px; flex: none; background: ' + co[k].c };
+    });
+
+    const offline = !!this.props.horsLigne;
+    const oth = others[tabId] || [];
+    return {
+      rootStyle, iconBtn, gearBtn, panelBox, footerBox, tabsBox, trackStyle, nameStyle, scoreStyle, listStyle, listStyleInner,
+      subtitle: collapsed ? 'Replié · touchez la flèche pour ouvrir' : settingsOpen ? 'Personnalisation' : 'Top 10 des sites qui réunissent plusieurs IA',
+      toggleSettings: () => this.setState({ settings: !this.state.settings, collapsed: false, hover: -1 }),
+      toggleCollapse: () => this.setState({ collapsed: !this.state.collapsed, hover: -1 }),
+      collapseLabel: collapsed ? 'Déplier le widget' : 'Replier le widget',
+      chevronStyle: collapsed ? 'transform: rotate(180deg)' : '',
+      settingsOpen, expanded: !collapsed, collapsed, showList: !settingsOpen,
+      others: oth.map(([name, note, score]) => ({ name, note, score })), hasOthers: oth.length > 0,
+      tabs, rows, caption: cur.caption, lastChange: cur.last, srcName: SW, srcUrl: 'https://www.similarweb.com/website/higgsfield.ai/', srcNote: 'visites estimées, relevé du 9 déc. 2026',
+      hasInfo, info, infoStyle, online: !offline, offline,
+      themeChoices, toggles, miniRows,
+      opacity: this.state.opacity, opacityText: this.state.opacity + ' %',
+      setOpacity: (e) => this.setState({ opacity: Number(e.target.value) })
+    };
+  }
+}
+</script>
+</body>
+</html>
