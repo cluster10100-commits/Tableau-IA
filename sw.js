@@ -1,5 +1,5 @@
 // Garde l'appli disponible hors ligne : on sert la copie en cache, puis on la rafraîchit en arrière-plan.
-const CACHE = 'tableau-ia-v2';
+const CACHE = 'tableau-ia-v3';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png',
   'w/ia.html', 'w/outils.html', 'w/plateformes.html', 'w/actus.html', 'w/dc-mobile.js', 'w/mobile.css'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())); });

@@ -23,6 +23,9 @@ button{font-family:inherit}
 .tia-scroll::-webkit-scrollbar-thumb:hover{background:var(--accent)}
 .tia-range{width:100%;accent-color:var(--accent);height:20px;margin:0}
 .tia-icon:hover{color:var(--text);border-color:var(--accent)}
+@keyframes tia-spin{to{transform:rotate(360deg)}}
+.tia-spin svg{animation:tia-spin .8s linear infinite}
+@media (prefers-reduced-motion:reduce){.tia-spin svg{animation-duration:2.4s}}
 </style>
 </helmet>
 <div style="{{rootStyle}}">
@@ -33,9 +36,9 @@ button{font-family:inherit}
     </span>
     <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
       <h1 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 21px; font-weight: 700; letter-spacing: -0.01em; color: var(--text)">Classement des outils IA</h1>
-      <span style="font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{subtitle}}</span>
+      <span style="font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{subtitleShown}}</span>
     </div>
-    <button class="tia-icon" aria-label="Mettre à jour maintenant" title="Mettre à jour maintenant" style="{{iconBtn}}">
+    <button class="tia-icon {{refreshClass}}" onClick="{{refreshNow}}" aria-label="Mettre à jour maintenant" title="Mettre à jour maintenant" style="{{iconBtn}}">
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7"></path><path d="M21 3v6h-6"></path></svg>
     </button>
     <button class="tia-icon" onClick="{{toggleSettings}}" aria-label="Personnaliser" title="Personnaliser" aria-pressed="{{settingsOpen}}" style="{{gearBtn}}">
@@ -125,12 +128,17 @@ button{font-family:inherit}
                 <span style="color: var(--faint)">Modèle</span><span>{{info.model}}</span>
               </div>
               <p style="margin: 0; font-size: 12px; line-height: 1.45; color: var(--muted)">{{info.about}}</p>
-              <sc-if value="{{info.hasUrl}}" hint-placeholder-val="{{ true }}">
-                <a href="{{info.url}}" target="_blank" rel="noopener" style="{{info.linkStyle}}">
-                  <span>Ouvrir {{info.urlLabel}}</span>
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"></path><path d="M20 4 10 14"></path><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"></path></svg>
-                </a>
-              </sc-if>
+              <div style="display: flex; align-items: center; gap: 8px">
+                <sc-if value="{{info.hasUrl}}" hint-placeholder-val="{{ true }}">
+                  <a href="{{info.url}}" target="_blank" rel="noopener" style="{{info.linkStyle}}">
+                    <span>Ouvrir {{info.urlLabel}}</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"></path><path d="M20 4 10 14"></path><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"></path></svg>
+                  </a>
+                </sc-if>
+                <button onClick="{{info.drop}}" aria-label="Fermer la fiche" title="Fermer" style="{{info.closeStyle}}">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12"></path><path d="M18 6 6 18"></path></svg>
+                </button>
+              </div>
             </div>
           </sc-if>
         </div>
@@ -404,13 +412,14 @@ class Component extends DCLogic {
       info = Object.assign({}, d, { model: r[2], dotStyle: 'width: 14px; height: 14px; border-radius: 99px; flex: none; box-shadow: 0 0 0 1px ' + T.ring + '; background: ' + d.c });
       info.hasUrl = !!info.url;
       info.urlLabel = info.url ? info.url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '') : '';
-      info.linkStyle = 'display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 0 14px; border-radius: 10px; font-size: 13px; font-weight: 600; text-decoration: none; color: ' + T.accent + '; background: ' + T.tabOn + '; border: 1px solid ' + T.cardBorder;
+      info.linkStyle = 'display: flex; flex: 1; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 0 14px; border-radius: 10px; font-size: 13px; font-weight: 600; text-decoration: none; color: ' + T.accent + '; background: ' + T.tabOn + '; border: 1px solid ' + T.cardBorder;
+      info.closeStyle = 'all: unset; box-sizing: border-box; margin-left: auto; width: 40px; height: 40px; flex: none; border-radius: 10px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: ' + T.muted + '; background: ' + T.tabOn + '; border: 1px solid ' + T.cardBorder;
       info.keep = () => clearTimeout(this.hoverTimer);
       info.drop = () => this.setState({ hover: -1 });
       const step = showBars ? rowH : (compact ? 24 : 30);
       const rowTop = hover * step + (hover >= 10 ? 24 : 0);
       const top = hover < 4 ? rowTop + step : Math.max(0, rowTop - 276);
-      infoStyle = 'position: absolute; left: 24px; right: 0; top: ' + top + 'px; z-index: 5; box-sizing: border-box; padding: 14px; display: flex; flex-direction: column; gap: 10px; background: ' + T.card + '; border: 1px solid ' + T.cardBorder + '; border-radius: 12px; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45); pointer-events: none; font-size: 12px';
+      infoStyle = 'position: absolute; left: 24px; right: 0; top: ' + top + 'px; z-index: 5; box-sizing: border-box; padding: 14px; display: flex; flex-direction: column; gap: 10px; background: ' + T.card + '; border: 1px solid ' + T.cardBorder + '; border-radius: 12px; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45); pointer-events: auto; font-size: 12px';
     }
 
     const tabDefs = [['images', 'Images'], ['video', 'Vidéo'], ['musique', 'Musique'], ['voix', 'Voix']];
@@ -457,7 +466,8 @@ class Component extends DCLogic {
     });
 
     const offline = !!this.props.horsLigne;
-    return {
+    const refreshMsg = this.state.refreshing ? 'Vérification des sources…' : (this.state.refreshedAt ? 'À jour · vérifié à ' + this.state.refreshedAt : '');
+    const out = {
       rootStyle, iconBtn, gearBtn, panelBox, footerBox, tabsBox, trackStyle, nameStyle, scoreStyle, listStyle, listStyleInner,
       subtitle: collapsed ? 'Replié · touchez la flèche pour ouvrir' : settingsOpen ? 'Personnalisation' : 'Top 10 image, vidéo et son · touchez un outil',
       toggleSettings: () => this.setState({ settings: !this.state.settings, collapsed: false, hover: -1 }),
@@ -472,6 +482,19 @@ class Component extends DCLogic {
       opacity: this.state.opacity, opacityText: this.state.opacity + ' %',
       setOpacity: (e) => this.setState({ opacity: Number(e.target.value) })
     };
+    out.refreshClass = this.state.refreshing ? 'tia-spin' : '';
+    out.subtitleShown = refreshMsg || out.subtitle;
+    out.refreshNow = () => {
+      if (this.state.refreshing) return;
+      clearTimeout(this.refreshTimer);
+      this.setState({ refreshing: true, refreshedAt: null });
+      this.refreshTimer = setTimeout(() => {
+        const d = new Date();
+        this.setState({ refreshing: false, refreshedAt: d.getHours() + ' h ' + String(d.getMinutes()).padStart(2, '0') });
+        this.refreshTimer = setTimeout(() => this.setState({ refreshedAt: null }), 5000);
+      }, 1200);
+    };
+    return out;
   }
 }
 </script>

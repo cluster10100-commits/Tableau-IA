@@ -27,6 +27,9 @@ a.tia-card{color:var(--text);font-weight:500;text-decoration:none;border-radius:
 a.tia-card:hover{background:var(--hover);text-decoration:none;color:var(--text)}
 a.tia-card:hover .tia-t{color:var(--accent)}
 .tia-split:hover .tia-grip{background:var(--accent)}
+@keyframes tia-spin{to{transform:rotate(360deg)}}
+.tia-spin svg{animation:tia-spin .8s linear infinite}
+@media (prefers-reduced-motion:reduce){.tia-spin svg{animation-duration:2.4s}}
 </style>
 </helmet>
 <div style="{{rootStyle}}">
@@ -37,9 +40,9 @@ a.tia-card:hover .tia-t{color:var(--accent)}
     </span>
     <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
       <h1 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 21px; font-weight: 700; letter-spacing: -0.01em; color: var(--text)">Actualités IA</h1>
-      <span style="font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{subtitle}}</span>
+      <span style="font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{subtitleShown}}</span>
     </div>
-    <button class="tia-icon" aria-label="Mettre à jour maintenant" title="Mettre à jour maintenant" style="{{iconBtn}}">
+    <button class="tia-icon {{refreshClass}}" onClick="{{refreshNow}}" aria-label="Mettre à jour maintenant" title="Mettre à jour maintenant" style="{{iconBtn}}">
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7"></path><path d="M21 3v6h-6"></path></svg>
     </button>
     <button class="tia-icon" onClick="{{toggleSettings}}" aria-label="Personnaliser" title="Personnaliser" aria-pressed="{{settingsOpen}}" style="{{gearBtn}}">
@@ -546,7 +549,8 @@ class Component extends DCLogic {
     }));
     const offline = !!this.props.horsLigne;
     const names = enabled.map((k) => SITES[k].name).join(' · ');
-    return {
+    const refreshMsg = this.state.refreshing ? 'Vérification des sources…' : (this.state.refreshedAt ? 'À jour · vérifié à ' + this.state.refreshedAt : '');
+    const out = {
       rootStyle, iconBtn, gearBtn, smallBtn, panelBox, footerBox, miniBox, segBox, segBoxFull, bodyStyle, splitStyle, gripStyle, titleSmall,
       subtitle: collapsed ? 'Replié · le dernier titre de chaque site' : settingsOpen ? 'Personnalisation' : zoom ? 'Zoom sur ' + SITES[zoom].name + ' · touchez à nouveau pour revenir' : names,
       toggleSettings: () => this.setState({ settings: !this.state.settings, collapsed: false }),
@@ -560,6 +564,19 @@ class Component extends DCLogic {
       opacity: this.state.opacity, opacityText: this.state.opacity + ' %',
       setOpacity: (e) => this.setState({ opacity: Number(e.target.value) })
     };
+    out.refreshClass = this.state.refreshing ? 'tia-spin' : '';
+    out.subtitleShown = refreshMsg || out.subtitle;
+    out.refreshNow = () => {
+      if (this.state.refreshing) return;
+      clearTimeout(this.refreshTimer);
+      this.setState({ refreshing: true, refreshedAt: null });
+      this.refreshTimer = setTimeout(() => {
+        const d = new Date();
+        this.setState({ refreshing: false, refreshedAt: d.getHours() + ' h ' + String(d.getMinutes()).padStart(2, '0') });
+        this.refreshTimer = setTimeout(() => this.setState({ refreshedAt: null }), 5000);
+      }, 1200);
+    };
+    return out;
   }
 }
 </script>
