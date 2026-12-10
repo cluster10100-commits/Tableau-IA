@@ -93,7 +93,7 @@ button{font-family:inherit}
           </sc-for>
 
           <sc-if value="{{hasInfo}}" hint-placeholder-val="{{ false }}">
-            <div style="{{infoStyle}}">
+            <div onMouseEnter="{{info.keep}}" onMouseLeave="{{info.drop}}" style="{{infoStyle}}">
               <div style="display: flex; align-items: center; gap: 10px">
                 <span style="{{info.dotStyle}}"></span>
                 <div style="display: flex; flex-direction: column; gap: 1px">
@@ -108,6 +108,12 @@ button{font-family:inherit}
                 <span style="color: var(--faint)">Modèle</span><span>{{info.model}}</span>
               </div>
               <p style="margin: 0; font-size: 12px; line-height: 1.45; color: var(--muted)">{{info.about}}</p>
+              <sc-if value="{{info.hasUrl}}" hint-placeholder-val="{{ true }}">
+                <a href="{{info.url}}" target="_blank" rel="noopener" style="{{info.linkStyle}}">
+                  <span>Ouvrir {{info.urlLabel}}</span>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"></path><path d="M20 4 10 14"></path><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"></path></svg>
+                </a>
+              </sc-if>
             </div>
           </sc-if>
         </div>
@@ -224,36 +230,36 @@ class Component extends DCLogic {
   renderVals() {
     const NR = 'non renseigné';
     const co = {
-      google: { c: '#4C8DF6', company: 'Google DeepMind', product: 'Gemini, Nano Banana, Veo', country: 'États-Unis (Mountain View) · Royaume-Uni (Londres)', founded: '2010 (DeepMind) · Google : 1998', founders: 'Demis Hassabis, Shane Legg, Mustafa Suleyman', about: 'Laboratoire d’IA de Google, connu pour AlphaGo et AlphaFold. Gemini est intégré à Android, Gmail et à la recherche Google.' },
-      anthropic: { c: '#D97757', company: 'Anthropic', product: 'Claude', country: 'États-Unis (San Francisco)', founded: '2021', founders: 'Dario et Daniela Amodei, avec d’anciens d’OpenAI', about: 'Entreprise centrée sur la sécurité de l’IA. Claude est réputé pour la programmation et les longues tâches.' },
-      openai: { c: '#19C37D', company: 'OpenAI', product: 'ChatGPT, GPT-Image, Sora', country: 'États-Unis (San Francisco)', founded: '2015', founders: 'Sam Altman, Greg Brockman, Ilya Sutskever et d’autres', about: 'A lancé ChatGPT fin 2022, le premier assistant IA grand public. Partenaire de Microsoft.' },
-      xai: { c: '#C9CEDA', company: 'xAI', product: 'Grok, Grok Imagine', country: 'États-Unis (Palo Alto)', founded: '2023', founders: 'Elon Musk', about: 'Grok est intégré au réseau social X et met l’accent sur l’actualité en temps réel.' },
-      moonshot: { c: '#A78BFA', company: 'Moonshot AI', product: 'Kimi', country: 'Chine (Pékin)', founded: '2023', founders: 'Yang Zhilin', about: 'Start-up chinoise connue pour ses modèles ouverts et sa très longue mémoire de conversation.' },
-      deepseek: { c: '#5B7BFF', company: 'DeepSeek', product: 'DeepSeek', country: 'Chine (Hangzhou)', founded: '2023', founders: 'Liang Wenfeng (fonds High-Flyer)', about: 'Célèbre pour des modèles ouverts très performants pour un coût d’entraînement bas.' },
-      zhipu: { c: '#38BDF8', company: 'Zhipu AI (Z.ai)', product: 'GLM', country: 'Chine (Pékin)', founded: '2019', founders: 'Issue de l’université Tsinghua', about: 'Développe la famille de modèles GLM, souvent publiés en accès libre.' },
-      alibaba: { c: '#E879C9', company: 'Alibaba Cloud', product: 'Qwen, Wan', country: 'Chine (Hangzhou)', founded: 'Alibaba : 1999', founders: 'Jack Ma et ses associés (Alibaba)', about: 'Le géant du commerce en ligne publie Qwen et Wan, parmi les modèles ouverts les plus utilisés.' },
-      xiaomi: { c: '#FB923C', company: 'Xiaomi', product: 'MiMo', country: 'Chine (Pékin)', founded: '2010', founders: 'Lei Jun', about: 'Le fabricant de téléphones développe ses propres modèles MiMo, très bon marché.' },
-      mistral: { c: '#F2C94C', company: 'Mistral AI', product: 'Le Chat / Mistral', country: 'France (Paris)', founded: '2023', founders: 'Arthur Mensch, Guillaume Lample, Timothée Lacroix', about: 'Champion européen de l’IA, avec des modèles ouverts et l’assistant Le Chat.' },
-      meta: { c: '#2DD4BF', company: 'Meta', product: 'Llama, Muse', country: 'États-Unis (Menlo Park)', founded: '2004', founders: 'Mark Zuckerberg', about: 'La maison mère de Facebook et Instagram publie les modèles Llama et Muse.' },
-      microsoft: { c: '#FACC15', company: 'Microsoft AI', product: 'MAI-Image, Copilot', country: 'États-Unis (Redmond)', founded: 'Microsoft : 1975', founders: 'Bill Gates et Paul Allen', about: 'En plus de son partenariat avec OpenAI, Microsoft développe ses propres modèles MAI.' },
-      reve: { c: '#C084FC', company: 'Reve', product: 'Reve Image', country: 'États-Unis (Californie)', founded: NR, founders: 'D’anciens chercheurs d’Adobe', about: 'Jeune entreprise spécialisée dans la création d’images fidèles au texte demandé.' },
-      bytedance: { c: '#F43F5E', company: 'ByteDance', product: 'Seedream, Seedance', country: 'Chine (Pékin)', founded: '2012', founders: 'Zhang Yiming', about: 'La maison mère de TikTok crée des modèles d’images (Seedream) et de vidéo (Seedance).' },
-      minimax: { c: '#F97316', company: 'MiniMax', product: 'Hailuo, MiniMax', country: 'Chine (Shanghai)', founded: '2021', founders: 'Yan Junjie', about: 'Start-up chinoise connue pour la vidéo Hailuo et ses modèles de texte et de voix.' },
-      ideogram: { c: '#A3E635', company: 'Ideogram', product: 'Ideogram', country: 'Canada (Toronto)', founded: '2022', founders: 'Mohammad Norouzi et d’anciens de Google Brain', about: 'Spécialiste des images contenant du texte lisible (affiches, logos).' },
-      kling: { c: '#34D399', company: 'Kuaishou', product: 'Kling', country: 'Chine (Pékin)', founded: '2011', founders: 'Su Hua et Cheng Yixiao', about: 'Plateforme de vidéos courtes chinoise, créatrice du générateur de vidéo Kling.' },
-      skyreels: { c: '#818CF8', company: 'Skywork AI (Kunlun Tech)', product: 'SkyReels', country: 'Chine (Pékin)', founded: 'Kunlun : 2008', founders: 'Zhou Yahui', about: 'Filiale IA du groupe Kunlun, spécialisée dans la vidéo générée.' },
-      bfl: { c: '#FBBF24', company: 'Black Forest Labs', product: 'FLUX', country: 'Allemagne (Fribourg-en-Brisgau)', founded: '2024', founders: 'Robin Rombach, Andreas Blattmann, Patrick Esser', about: 'Fondée par les créateurs de Stable Diffusion, elle développe les modèles FLUX.' },
-      aorizon: { c: '#94A3B8', company: 'Aorizon', product: 'HappyHorse', country: NR, founded: NR, founders: NR, about: 'Nouveau venu dans le classement vidéo, fiche à compléter.' },
-      amazon: { c: '#FF9900', company: 'Amazon', product: 'Nova, Alexa', country: 'États-Unis (Seattle)', founded: '1994', founders: 'Jeff Bezos', about: 'Le géant du commerce en ligne et du cloud développe ses propres modèles et agents de recherche.' },
-      baidu: { c: '#2563EB', company: 'Baidu', product: 'ERNIE', country: 'Chine (Pékin)', founded: '2000', founders: 'Robin Li', about: 'Premier moteur de recherche chinois, créateur des modèles ERNIE.' },
-      perplexity: { c: '#20B8CD', company: 'Perplexity', product: 'Perplexity, Sonar', country: 'États-Unis (San Francisco)', founded: '2022', founders: 'Aravind Srinivas, Denis Yarats, Johnny Ho, Andy Konwinski', about: 'Moteur de réponses qui cherche sur le web et cite ses sources.' },
-      elevenlabs: { c: '#E2E8F0', company: 'ElevenLabs', product: 'Eleven', country: 'Royaume-Uni (Londres) · États-Unis (New York)', founded: '2022', founders: 'Mati Staniszewski, Piotr Dąbkowski', about: 'Référence des voix de synthèse réalistes, du doublage et des livres audio.' },
-      fishaudio: { c: '#60A5FA', company: 'Fish Audio', product: 'Fish Audio', country: NR, founded: NR, founders: NR, about: 'Plateforme de voix de synthèse et de clonage de voix, fiche à compléter.' },
-      stepfun: { c: '#A78BFA', company: 'StepFun', product: 'Step, StepAudio', country: 'Chine (Shanghai)', founded: '2023', founders: 'Jiang Daxin', about: 'Start-up chinoise qui développe des modèles de texte, d’image et de voix.' },
-      speechify: { c: '#F472B6', company: 'Speechify', product: 'Simba', country: 'États-Unis', founded: NR, founders: 'Cliff Weitzman', about: 'Application de lecture à voix haute, qui crée ses propres voix Simba.' },
-      cartesia: { c: '#FBBF24', company: 'Cartesia', product: 'Sonic', country: 'États-Unis (San Francisco)', founded: '2023', founders: 'Karan Goel, Albert Gu et des chercheurs de Stanford', about: 'Spécialiste des voix de synthèse très rapides, pour les assistants vocaux.' },
-      smallest: { c: '#4ADE80', company: 'Smallest.ai', product: 'Lightning', country: NR, founded: NR, founders: NR, about: 'Voix de synthèse légères et rapides, fiche à compléter.' },
-      tencent: { c: '#0EA5E9', company: 'Tencent', product: 'Hunyuan (Hy)', country: 'Chine (Shenzhen)', founded: '1998', founders: 'Ma Huateng (Pony Ma) et ses associés', about: 'Le géant de WeChat et du jeu vidéo développe les modèles Hunyuan.' }
+      google: { url: 'https://gemini.google.com', c: '#4C8DF6', company: 'Google DeepMind', product: 'Gemini, Nano Banana, Veo', country: 'États-Unis (Mountain View) · Royaume-Uni (Londres)', founded: '2010 (DeepMind) · Google : 1998', founders: 'Demis Hassabis, Shane Legg, Mustafa Suleyman', about: 'Laboratoire d’IA de Google, connu pour AlphaGo et AlphaFold. Gemini est intégré à Android, Gmail et à la recherche Google.' },
+      anthropic: { url: 'https://claude.ai', c: '#D97757', company: 'Anthropic', product: 'Claude', country: 'États-Unis (San Francisco)', founded: '2021', founders: 'Dario et Daniela Amodei, avec d’anciens d’OpenAI', about: 'Entreprise centrée sur la sécurité de l’IA. Claude est réputé pour la programmation et les longues tâches.' },
+      openai: { url: 'https://chatgpt.com', c: '#19C37D', company: 'OpenAI', product: 'ChatGPT, GPT-Image, Sora', country: 'États-Unis (San Francisco)', founded: '2015', founders: 'Sam Altman, Greg Brockman, Ilya Sutskever et d’autres', about: 'A lancé ChatGPT fin 2022, le premier assistant IA grand public. Partenaire de Microsoft.' },
+      xai: { url: 'https://grok.com', c: '#C9CEDA', company: 'xAI', product: 'Grok, Grok Imagine', country: 'États-Unis (Palo Alto)', founded: '2023', founders: 'Elon Musk', about: 'Grok est intégré au réseau social X et met l’accent sur l’actualité en temps réel.' },
+      moonshot: { url: 'https://www.kimi.com', c: '#A78BFA', company: 'Moonshot AI', product: 'Kimi', country: 'Chine (Pékin)', founded: '2023', founders: 'Yang Zhilin', about: 'Start-up chinoise connue pour ses modèles ouverts et sa très longue mémoire de conversation.' },
+      deepseek: { url: 'https://chat.deepseek.com', c: '#5B7BFF', company: 'DeepSeek', product: 'DeepSeek', country: 'Chine (Hangzhou)', founded: '2023', founders: 'Liang Wenfeng (fonds High-Flyer)', about: 'Célèbre pour des modèles ouverts très performants pour un coût d’entraînement bas.' },
+      zhipu: { url: 'https://chat.z.ai', c: '#38BDF8', company: 'Zhipu AI (Z.ai)', product: 'GLM', country: 'Chine (Pékin)', founded: '2019', founders: 'Issue de l’université Tsinghua', about: 'Développe la famille de modèles GLM, souvent publiés en accès libre.' },
+      alibaba: { url: 'https://chat.qwen.ai', c: '#E879C9', company: 'Alibaba Cloud', product: 'Qwen, Wan', country: 'Chine (Hangzhou)', founded: 'Alibaba : 1999', founders: 'Jack Ma et ses associés (Alibaba)', about: 'Le géant du commerce en ligne publie Qwen et Wan, parmi les modèles ouverts les plus utilisés.' },
+      xiaomi: { url: 'https://mimo.xiaomi.com', c: '#FB923C', company: 'Xiaomi', product: 'MiMo', country: 'Chine (Pékin)', founded: '2010', founders: 'Lei Jun', about: 'Le fabricant de téléphones développe ses propres modèles MiMo, très bon marché.' },
+      mistral: { url: 'https://chat.mistral.ai', c: '#F2C94C', company: 'Mistral AI', product: 'Le Chat / Mistral', country: 'France (Paris)', founded: '2023', founders: 'Arthur Mensch, Guillaume Lample, Timothée Lacroix', about: 'Champion européen de l’IA, avec des modèles ouverts et l’assistant Le Chat.' },
+      meta: { url: 'https://www.meta.ai', c: '#2DD4BF', company: 'Meta', product: 'Llama, Muse', country: 'États-Unis (Menlo Park)', founded: '2004', founders: 'Mark Zuckerberg', about: 'La maison mère de Facebook et Instagram publie les modèles Llama et Muse.' },
+      microsoft: { url: 'https://copilot.microsoft.com', c: '#FACC15', company: 'Microsoft AI', product: 'MAI-Image, Copilot', country: 'États-Unis (Redmond)', founded: 'Microsoft : 1975', founders: 'Bill Gates et Paul Allen', about: 'En plus de son partenariat avec OpenAI, Microsoft développe ses propres modèles MAI.' },
+      reve: { url: 'https://reve.com', c: '#C084FC', company: 'Reve', product: 'Reve Image', country: 'États-Unis (Californie)', founded: NR, founders: 'D’anciens chercheurs d’Adobe', about: 'Jeune entreprise spécialisée dans la création d’images fidèles au texte demandé.' },
+      bytedance: { url: 'https://dreamina.capcut.com', c: '#F43F5E', company: 'ByteDance', product: 'Seedream, Seedance', country: 'Chine (Pékin)', founded: '2012', founders: 'Zhang Yiming', about: 'La maison mère de TikTok crée des modèles d’images (Seedream) et de vidéo (Seedance).' },
+      minimax: { url: 'https://www.minimax.io', c: '#F97316', company: 'MiniMax', product: 'Hailuo, MiniMax', country: 'Chine (Shanghai)', founded: '2021', founders: 'Yan Junjie', about: 'Start-up chinoise connue pour la vidéo Hailuo et ses modèles de texte et de voix.' },
+      ideogram: { url: 'https://ideogram.ai', c: '#A3E635', company: 'Ideogram', product: 'Ideogram', country: 'Canada (Toronto)', founded: '2022', founders: 'Mohammad Norouzi et d’anciens de Google Brain', about: 'Spécialiste des images contenant du texte lisible (affiches, logos).' },
+      kling: { url: 'https://klingai.com', c: '#34D399', company: 'Kuaishou', product: 'Kling', country: 'Chine (Pékin)', founded: '2011', founders: 'Su Hua et Cheng Yixiao', about: 'Plateforme de vidéos courtes chinoise, créatrice du générateur de vidéo Kling.' },
+      skyreels: { url: 'https://www.skyreels.ai', c: '#818CF8', company: 'Skywork AI (Kunlun Tech)', product: 'SkyReels', country: 'Chine (Pékin)', founded: 'Kunlun : 2008', founders: 'Zhou Yahui', about: 'Filiale IA du groupe Kunlun, spécialisée dans la vidéo générée.' },
+      bfl: { url: 'https://bfl.ai', c: '#FBBF24', company: 'Black Forest Labs', product: 'FLUX', country: 'Allemagne (Fribourg-en-Brisgau)', founded: '2024', founders: 'Robin Rombach, Andreas Blattmann, Patrick Esser', about: 'Fondée par les créateurs de Stable Diffusion, elle développe les modèles FLUX.' },
+      aorizon: { url: '', c: '#94A3B8', company: 'Aorizon', product: 'HappyHorse', country: NR, founded: NR, founders: NR, about: 'Nouveau venu dans le classement vidéo, fiche à compléter.' },
+      amazon: { url: 'https://aws.amazon.com/ai/generative-ai/nova/', c: '#FF9900', company: 'Amazon', product: 'Nova, Alexa', country: 'États-Unis (Seattle)', founded: '1994', founders: 'Jeff Bezos', about: 'Le géant du commerce en ligne et du cloud développe ses propres modèles et agents de recherche.' },
+      baidu: { url: 'https://yiyan.baidu.com', c: '#2563EB', company: 'Baidu', product: 'ERNIE', country: 'Chine (Pékin)', founded: '2000', founders: 'Robin Li', about: 'Premier moteur de recherche chinois, créateur des modèles ERNIE.' },
+      perplexity: { url: 'https://www.perplexity.ai', c: '#20B8CD', company: 'Perplexity', product: 'Perplexity, Sonar', country: 'États-Unis (San Francisco)', founded: '2022', founders: 'Aravind Srinivas, Denis Yarats, Johnny Ho, Andy Konwinski', about: 'Moteur de réponses qui cherche sur le web et cite ses sources.' },
+      elevenlabs: { url: 'https://elevenlabs.io', c: '#E2E8F0', company: 'ElevenLabs', product: 'Eleven', country: 'Royaume-Uni (Londres) · États-Unis (New York)', founded: '2022', founders: 'Mati Staniszewski, Piotr Dąbkowski', about: 'Référence des voix de synthèse réalistes, du doublage et des livres audio.' },
+      fishaudio: { url: 'https://fish.audio', c: '#60A5FA', company: 'Fish Audio', product: 'Fish Audio', country: NR, founded: NR, founders: NR, about: 'Plateforme de voix de synthèse et de clonage de voix, fiche à compléter.' },
+      stepfun: { url: 'https://www.stepfun.com', c: '#A78BFA', company: 'StepFun', product: 'Step, StepAudio', country: 'Chine (Shanghai)', founded: '2023', founders: 'Jiang Daxin', about: 'Start-up chinoise qui développe des modèles de texte, d’image et de voix.' },
+      speechify: { url: 'https://speechify.com', c: '#F472B6', company: 'Speechify', product: 'Simba', country: 'États-Unis', founded: NR, founders: 'Cliff Weitzman', about: 'Application de lecture à voix haute, qui crée ses propres voix Simba.' },
+      cartesia: { url: 'https://cartesia.ai', c: '#FBBF24', company: 'Cartesia', product: 'Sonic', country: 'États-Unis (San Francisco)', founded: '2023', founders: 'Karan Goel, Albert Gu et des chercheurs de Stanford', about: 'Spécialiste des voix de synthèse très rapides, pour les assistants vocaux.' },
+      smallest: { url: 'https://smallest.ai', c: '#4ADE80', company: 'Smallest.ai', product: 'Lightning', country: NR, founded: NR, founders: NR, about: 'Voix de synthèse légères et rapides, fiche à compléter.' },
+      tencent: { url: 'https://hunyuan.tencent.com', c: '#0EA5E9', company: 'Tencent', product: 'Hunyuan (Hy)', country: 'Chine (Shenzhen)', founded: '1998', founders: 'Ma Huateng (Pony Ma) et ses associés', about: 'Le géant de WeChat et du jeu vidéo développe les modèles Hunyuan.' }
     };
     // [entreprise, nom affiché, modèle, score, évolution, nouveau]
     const data = {
@@ -392,8 +398,8 @@ class Component extends DCLogic {
       return {
         rank: i + 1, name, model, score, isNew, showCut: i === 10,
         aria: name + ', ' + d.company + ', rang ' + (i + 1),
-        enter: () => this.setState({ hover: i }),
-        leave: () => this.setState({ hover: -1 }),
+        enter: () => { clearTimeout(this.hoverTimer); this.setState({ hover: i }); },
+        leave: () => { clearTimeout(this.hoverTimer); this.hoverTimer = setTimeout(() => this.setState({ hover: -1 }), 350); },
         toggle: () => this.setState({ hover: this.state.hover === i ? -1 : i }),
         wrapStyle: 'all: unset; box-sizing: border-box; width: 100%; display: flex; flex-direction: column; gap: ' + (compact ? 4 : 6) + 'px; cursor: pointer; border-radius: 8px; padding: 2px 4px; margin: -2px -4px; ' +
           (hover === i ? 'background: ' + T.hover + '; ' : '') + (extra ? 'opacity: 0.75;' : ''),
@@ -416,9 +422,14 @@ class Component extends DCLogic {
       const r = cur.rows[hover];
       const d = co[r[0]];
       info = Object.assign({}, d, { model: r[2], dotStyle: 'width: 14px; height: 14px; border-radius: 99px; flex: none; box-shadow: 0 0 0 1px ' + T.ring + '; background: ' + d.c });
+      info.hasUrl = !!info.url;
+      info.urlLabel = info.url ? info.url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '') : '';
+      info.linkStyle = 'display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 0 14px; border-radius: 10px; font-size: 13px; font-weight: 600; text-decoration: none; color: ' + T.accent + '; background: ' + T.tabOn + '; border: 1px solid ' + T.cardBorder;
+      info.keep = () => clearTimeout(this.hoverTimer);
+      info.drop = () => this.setState({ hover: -1 });
       const step = showBars ? rowH : (compact ? 24 : 30);
       const rowTop = hover * step + (hover >= 10 ? 24 : 0);
-      const top = hover < 4 ? rowTop + step : Math.max(0, rowTop - 230);
+      const top = hover < 4 ? rowTop + step : Math.max(0, rowTop - 276);
       infoStyle = 'position: absolute; left: 24px; right: 0; top: ' + top + 'px; z-index: 5; box-sizing: border-box; padding: 14px; display: flex; flex-direction: column; gap: 10px; background: ' + T.card + '; border: 1px solid ' + T.cardBorder + '; border-radius: 12px; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45); pointer-events: none; font-size: 12px';
     }
 

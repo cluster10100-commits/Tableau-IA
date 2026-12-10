@@ -110,7 +110,7 @@ button{font-family:inherit}
           </sc-if>
 
           <sc-if value="{{hasInfo}}" hint-placeholder-val="{{ false }}">
-            <div style="{{infoStyle}}">
+            <div onMouseEnter="{{info.keep}}" onMouseLeave="{{info.drop}}" style="{{infoStyle}}">
               <div style="display: flex; align-items: center; gap: 10px">
                 <span style="{{info.dotStyle}}"></span>
                 <div style="display: flex; flex-direction: column; gap: 1px">
@@ -125,6 +125,12 @@ button{font-family:inherit}
                 <span style="color: var(--faint)">Visites</span><span>{{info.visits}}</span>
               </div>
               <p style="margin: 0; font-size: 12px; line-height: 1.45; color: var(--muted)">{{info.about}}</p>
+              <sc-if value="{{info.hasUrl}}" hint-placeholder-val="{{ true }}">
+                <a href="{{info.url}}" target="_blank" rel="noopener" style="{{info.linkStyle}}">
+                  <span>Ouvrir {{info.urlLabel}}</span>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"></path><path d="M20 4 10 14"></path><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"></path></svg>
+                </a>
+              </sc-if>
               <div style="display: flex; flex-direction: column; gap: 5px; padding-top: 8px; border-top: 1px solid var(--thumb)">
                 <span style="font-size: 10px; font-weight: 600; letter-spacing: 0.06em; color: var(--faint)">MODÈLES UTILISÉS</span>
                 <sc-for list="{{info.models}}" as="mm" hint-placeholder-count="3">
@@ -259,19 +265,19 @@ class Component extends DCLogic {
     const NR = 'non renseigné';
     // Fiches : entreprise, modèles proposés (I = image, V = vidéo, S = son), visites Similarweb [millions, évolution %, mois]
     const co = {
-      canva: { c: '#22D3EE', company: 'Canva', product: 'Canva AI, Dream Lab · propriétaire de Leonardo', country: 'Australie (Sydney)', founded: '2013', founders: 'Melanie Perkins, Cliff Obrecht, Cameron Adams', about: 'L’outil de mise en page en ligne le plus utilisé au monde. Le chiffre compte tout le site, pas seulement la partie IA.', I: 'Dream Lab (Leonardo Phoenix, Lucid)', V: 'Veo (Google)', S: '' , v: [929.1, -2.7, 'novembre 2026'] },
-      elevenlabs: { c: '#E2E8F0', company: 'ElevenLabs', product: 'ElevenLabs, Image & Video', country: 'Royaume-Uni (Londres) · États-Unis (New York)', founded: '2022', founders: 'Mati Staniszewski, Piotr Dąbkowski', about: 'Né dans la voix de synthèse, il propose maintenant aussi les grands modèles d’image et de vidéo des autres.', I: 'Nano Banana, FLUX, Seedream, GPT Image', V: 'Veo, Sora, Kling, Wan, Seedance', S: 'Eleven v4, Eleven Music (maison)', v: [52.1, 22.8, 'novembre 2026'] },
-      higgsfield: { c: '#A3E635', company: 'Higgsfield AI', product: 'Higgsfield', country: 'États-Unis (San Francisco)', founded: '2023', founders: 'Alex Mashrabov', about: 'La plateforme vidéo qui monte le plus vite chez les créateurs, avec des effets de caméra prêts à l’emploi.', I: 'Soul 2.0 (maison), Nano Banana, FLUX 2, GPT Image, Seedream', V: 'Sora 2, Veo 3.1, Kling 3.0, Wan, Seedance 2.0, Grok Imagine (avec son)', S: '', v: [48.0, 1.9, 'novembre 2026'] },
-      adobe: { c: '#FF6B5E', company: 'Adobe', product: 'Firefly, Firefly Boards', country: 'États-Unis (San José)', founded: '1982 · Firefly : 2023', founders: 'John Warnock, Charles Geschke', about: 'L’éditeur de Photoshop réunit dans Firefly ses propres modèles et ceux de ses partenaires.', I: 'Firefly (maison), Nano Banana, GPT Image 2.6, FLUX 3, MAI Image', V: 'Veo 3.1, Kling 4.0, Seedance 2.5, Luma Ray3, Runway Gen-4.5', S: 'ElevenLabs v4', v: [23.0, 11.6, 'septembre 2026'] },
-      seaart: { c: '#F472B6', company: 'SeaArt AI', product: 'SeaArt', country: NR, founded: NR, founders: NR, about: 'Grande communauté d’images, très populaire en Asie, avec des milliers de modèles partagés. Fiche à compléter.', I: 'Stable Diffusion, FLUX et modèles de la communauté', V: 'Kling, Wan, Hailuo (à vérifier)', S: '', v: [15.7, 0.6, 'octobre 2026'] },
-      openart: { c: '#60A5FA', company: 'OpenArt', product: 'OpenArt', country: 'États-Unis (San Francisco)', founded: '2022', founders: 'Coco Mao, John Qiao', about: 'Studio tout-en-un pour images, vidéos et histoires avec personnages qui restent les mêmes d’une scène à l’autre.', I: 'FLUX, Nano Banana, GPT Image, Seedream', V: 'Kling, Veo, Sora, Wan, Seedance, Hailuo', S: '', v: [12.4, 15.8, 'octobre 2026'] },
-      artlist: { c: '#FBBF24', company: 'Artlist', product: 'Artlist AI Toolkit', country: 'Israël (Tel-Aviv)', founded: '2016', founders: NR, about: 'Banque de musiques et vidéos pour vidéastes, qui a ajouté une boîte à outils IA. Le chiffre compte tout le site.', I: 'Nano Banana, FLUX, Seedream', V: 'Veo, Kling, Sora, Seedance', S: 'voix off IA, banque de musique', v: [12.3, 7.7, 'octobre 2026'] },
-      invideo: { c: '#C084FC', company: 'invideo', product: 'invideo AI', country: 'Inde (Mumbai) · États-Unis (San Francisco)', founded: '2017', founders: 'Sanket Shah et ses associés', about: 'Fait une vidéo complète (images, voix, musique, montage) à partir d’une simple idée écrite.', I: '', V: 'Veo, Sora, Kling, Seedance', S: 'voix off et musique IA', v: [6.9, 4.6, 'octobre 2026'] },
-      leonardo: { c: '#FB923C', company: 'Leonardo.Ai (groupe Canva)', product: 'Leonardo', country: 'Australie (Sydney)', founded: '2022 · racheté par Canva en 2024', founders: 'J.J. Fiasson, Jachin Bhasme, Chris Gillis', about: 'Ses propres modèles d’image, plus les meilleurs modèles vidéo du marché, comme Kling et Veo.', I: 'Lucid Origin, Phoenix (maison), FLUX, GPT Image, Nano Banana, Seedream', V: 'Motion 2.0 (maison), Kling, Veo 3, Seedance, Hailuo', S: '', v: [6.8, -11.1, 'novembre 2026'] },
-      civitai: { c: '#2DD4BF', company: 'Civitai', product: 'Civitai', country: 'États-Unis (Boise, Idaho)', founded: '2022', founders: 'Justin Maier', about: 'Le grand rendez-vous des modèles libres : la communauté y partage et y fait tourner des milliers de modèles.', I: 'milliers de modèles libres (Stable Diffusion, FLUX…)', V: 'Wan, Hunyuan Video', S: '', v: [6.8, -2.1, 'novembre 2026'] },
-      pollo: { c: '#F0ABFC', company: 'Pollo AI', product: 'Pollo AI', country: NR, founded: NR, founders: NR, about: 'Rassemble presque tous les modèles vidéo du moment sous un seul abonnement. Fiche à compléter.', I: 'FLUX, GPT Image', V: 'Kling, Veo, Sora, Hailuo, PixVerse, Vidu, Wan', S: '', v: [6.6, -1.1, 'novembre 2026'] },
-      runway: { c: '#E879C9', company: 'Runway', product: 'Runway', country: 'États-Unis (New York)', founded: '2018', founders: 'Cristóbal Valenzuela, Alejandro Matamala, Anastasis Germanidis', about: 'Pionnier de la vidéo IA, il accueille depuis février 2026 des modèles d’autres fabricants.', I: 'Gen-4 (maison), GPT Image', V: 'Gen-4.5, Aleph (maison), Kling 3.0, Wan', S: '', v: [6.3, -15.5, 'novembre 2026'] },
-      krea: { c: '#94A3B8', company: 'Krea', product: 'Krea', country: 'États-Unis (San Francisco)', founded: '2022', founders: 'Victor Perez, Diego Rodriguez', about: 'Connu pour la création d’images en temps réel pendant qu’on dessine.', I: 'Krea (maison), FLUX, Nano Banana, GPT Image', V: 'Kling, Veo, Wan, Hailuo', S: '', v: [4.9, 6.2, 'novembre 2026'] }
+      canva: { url: 'https://www.canva.com', c: '#22D3EE', company: 'Canva', product: 'Canva AI, Dream Lab · propriétaire de Leonardo', country: 'Australie (Sydney)', founded: '2013', founders: 'Melanie Perkins, Cliff Obrecht, Cameron Adams', about: 'L’outil de mise en page en ligne le plus utilisé au monde. Le chiffre compte tout le site, pas seulement la partie IA.', I: 'Dream Lab (Leonardo Phoenix, Lucid)', V: 'Veo (Google)', S: '' , v: [929.1, -2.7, 'novembre 2026'] },
+      elevenlabs: { url: 'https://elevenlabs.io', c: '#E2E8F0', company: 'ElevenLabs', product: 'ElevenLabs, Image & Video', country: 'Royaume-Uni (Londres) · États-Unis (New York)', founded: '2022', founders: 'Mati Staniszewski, Piotr Dąbkowski', about: 'Né dans la voix de synthèse, il propose maintenant aussi les grands modèles d’image et de vidéo des autres.', I: 'Nano Banana, FLUX, Seedream, GPT Image', V: 'Veo, Sora, Kling, Wan, Seedance', S: 'Eleven v4, Eleven Music (maison)', v: [52.1, 22.8, 'novembre 2026'] },
+      higgsfield: { url: 'https://higgsfield.ai', c: '#A3E635', company: 'Higgsfield AI', product: 'Higgsfield', country: 'États-Unis (San Francisco)', founded: '2023', founders: 'Alex Mashrabov', about: 'La plateforme vidéo qui monte le plus vite chez les créateurs, avec des effets de caméra prêts à l’emploi.', I: 'Soul 2.0 (maison), Nano Banana, FLUX 2, GPT Image, Seedream', V: 'Sora 2, Veo 3.1, Kling 3.0, Wan, Seedance 2.0, Grok Imagine (avec son)', S: '', v: [48.0, 1.9, 'novembre 2026'] },
+      adobe: { url: 'https://firefly.adobe.com', c: '#FF6B5E', company: 'Adobe', product: 'Firefly, Firefly Boards', country: 'États-Unis (San José)', founded: '1982 · Firefly : 2023', founders: 'John Warnock, Charles Geschke', about: 'L’éditeur de Photoshop réunit dans Firefly ses propres modèles et ceux de ses partenaires.', I: 'Firefly (maison), Nano Banana, GPT Image 2.6, FLUX 3, MAI Image', V: 'Veo 3.1, Kling 4.0, Seedance 2.5, Luma Ray3, Runway Gen-4.5', S: 'ElevenLabs v4', v: [23.0, 11.6, 'septembre 2026'] },
+      seaart: { url: 'https://www.seaart.ai', c: '#F472B6', company: 'SeaArt AI', product: 'SeaArt', country: NR, founded: NR, founders: NR, about: 'Grande communauté d’images, très populaire en Asie, avec des milliers de modèles partagés. Fiche à compléter.', I: 'Stable Diffusion, FLUX et modèles de la communauté', V: 'Kling, Wan, Hailuo (à vérifier)', S: '', v: [15.7, 0.6, 'octobre 2026'] },
+      openart: { url: 'https://openart.ai', c: '#60A5FA', company: 'OpenArt', product: 'OpenArt', country: 'États-Unis (San Francisco)', founded: '2022', founders: 'Coco Mao, John Qiao', about: 'Studio tout-en-un pour images, vidéos et histoires avec personnages qui restent les mêmes d’une scène à l’autre.', I: 'FLUX, Nano Banana, GPT Image, Seedream', V: 'Kling, Veo, Sora, Wan, Seedance, Hailuo', S: '', v: [12.4, 15.8, 'octobre 2026'] },
+      artlist: { url: 'https://artlist.io', c: '#FBBF24', company: 'Artlist', product: 'Artlist AI Toolkit', country: 'Israël (Tel-Aviv)', founded: '2016', founders: NR, about: 'Banque de musiques et vidéos pour vidéastes, qui a ajouté une boîte à outils IA. Le chiffre compte tout le site.', I: 'Nano Banana, FLUX, Seedream', V: 'Veo, Kling, Sora, Seedance', S: 'voix off IA, banque de musique', v: [12.3, 7.7, 'octobre 2026'] },
+      invideo: { url: 'https://invideo.io', c: '#C084FC', company: 'invideo', product: 'invideo AI', country: 'Inde (Mumbai) · États-Unis (San Francisco)', founded: '2017', founders: 'Sanket Shah et ses associés', about: 'Fait une vidéo complète (images, voix, musique, montage) à partir d’une simple idée écrite.', I: '', V: 'Veo, Sora, Kling, Seedance', S: 'voix off et musique IA', v: [6.9, 4.6, 'octobre 2026'] },
+      leonardo: { url: 'https://leonardo.ai', c: '#FB923C', company: 'Leonardo.Ai (groupe Canva)', product: 'Leonardo', country: 'Australie (Sydney)', founded: '2022 · racheté par Canva en 2024', founders: 'J.J. Fiasson, Jachin Bhasme, Chris Gillis', about: 'Ses propres modèles d’image, plus les meilleurs modèles vidéo du marché, comme Kling et Veo.', I: 'Lucid Origin, Phoenix (maison), FLUX, GPT Image, Nano Banana, Seedream', V: 'Motion 2.0 (maison), Kling, Veo 3, Seedance, Hailuo', S: '', v: [6.8, -11.1, 'novembre 2026'] },
+      civitai: { url: 'https://civitai.com', c: '#2DD4BF', company: 'Civitai', product: 'Civitai', country: 'États-Unis (Boise, Idaho)', founded: '2022', founders: 'Justin Maier', about: 'Le grand rendez-vous des modèles libres : la communauté y partage et y fait tourner des milliers de modèles.', I: 'milliers de modèles libres (Stable Diffusion, FLUX…)', V: 'Wan, Hunyuan Video', S: '', v: [6.8, -2.1, 'novembre 2026'] },
+      pollo: { url: 'https://pollo.ai', c: '#F0ABFC', company: 'Pollo AI', product: 'Pollo AI', country: NR, founded: NR, founders: NR, about: 'Rassemble presque tous les modèles vidéo du moment sous un seul abonnement. Fiche à compléter.', I: 'FLUX, GPT Image', V: 'Kling, Veo, Sora, Hailuo, PixVerse, Vidu, Wan', S: '', v: [6.6, -1.1, 'novembre 2026'] },
+      runway: { url: 'https://runwayml.com', c: '#E879C9', company: 'Runway', product: 'Runway', country: 'États-Unis (New York)', founded: '2018', founders: 'Cristóbal Valenzuela, Alejandro Matamala, Anastasis Germanidis', about: 'Pionnier de la vidéo IA, il accueille depuis février 2026 des modèles d’autres fabricants.', I: 'Gen-4 (maison), GPT Image', V: 'Gen-4.5, Aleph (maison), Kling 3.0, Wan', S: '', v: [6.3, -15.5, 'novembre 2026'] },
+      krea: { url: 'https://www.krea.ai', c: '#94A3B8', company: 'Krea', product: 'Krea', country: 'États-Unis (San Francisco)', founded: '2022', founders: 'Victor Perez, Diego Rodriguez', about: 'Connu pour la création d’images en temps réel pendant qu’on dessine.', I: 'Krea (maison), FLUX, Nano Banana, GPT Image', V: 'Kling, Veo, Wan, Hailuo', S: '', v: [4.9, 6.2, 'novembre 2026'] }
     };
     const order = ['canva', 'elevenlabs', 'higgsfield', 'adobe', 'seaart', 'openart', 'artlist', 'invideo', 'leonardo', 'civitai', 'pollo', 'runway', 'krea'];
     const label = { canva: 'Canva', elevenlabs: 'ElevenLabs', higgsfield: 'Higgsfield', adobe: 'Adobe Firefly', seaart: 'SeaArt', openart: 'OpenArt', artlist: 'Artlist', invideo: 'invideo', leonardo: 'Leonardo', civitai: 'Civitai', pollo: 'Pollo AI', runway: 'Runway', krea: 'Krea' };
@@ -352,8 +358,8 @@ class Component extends DCLogic {
       return {
         rank: i + 1, name: label[key], model: short(f ? d[f] : (d.V || d.I)), score: fmtM(visits), isNew: false, showCut: i === 10,
         aria: label[key] + ', ' + d.company + ', rang ' + (i + 1) + ', ' + fmtM(visits) + ' de visites',
-        enter: () => this.setState({ hover: i }),
-        leave: () => this.setState({ hover: -1 }),
+        enter: () => { clearTimeout(this.hoverTimer); this.setState({ hover: i }); },
+        leave: () => { clearTimeout(this.hoverTimer); this.hoverTimer = setTimeout(() => this.setState({ hover: -1 }), 350); },
         toggle: () => this.setState({ hover: this.state.hover === i ? -1 : i }),
         wrapStyle: 'all: unset; box-sizing: border-box; width: 100%; display: flex; flex-direction: column; gap: ' + (compact ? 4 : 6) + 'px; cursor: pointer; border-radius: 8px; padding: 2px 4px; margin: -2px -4px; ' +
           (hover === i ? 'background: ' + T.hover + '; ' : '') + (extra ? 'opacity: 0.75;' : ''),
@@ -381,9 +387,14 @@ class Component extends DCLogic {
         visits: fmtM(visits) + ' en ' + month + ' (' + (delta > 0 ? '+' : '−') + String(Math.abs(delta)).replace('.', ',') + ' %)',
         dotStyle: 'width: 14px; height: 14px; border-radius: 99px; flex: none; box-shadow: 0 0 0 1px ' + T.ring + '; background: ' + d.c
       });
+      info.hasUrl = !!info.url;
+      info.urlLabel = info.url ? info.url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '') : '';
+      info.linkStyle = 'display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 0 14px; border-radius: 10px; font-size: 13px; font-weight: 600; text-decoration: none; color: ' + T.accent + '; background: ' + T.tabOn + '; border: 1px solid ' + T.cardBorder;
+      info.keep = () => clearTimeout(this.hoverTimer);
+      info.drop = () => this.setState({ hover: -1 });
       const step = showBars ? rowH : (compact ? 24 : 30);
       const rowTop = hover * step + (hover >= 10 ? 24 : 0);
-      const top = hover < 7 ? rowTop + step : Math.max(0, rowTop - 320);
+      const top = hover < 7 ? rowTop + step : Math.max(0, rowTop - 404);
       infoStyle = 'position: absolute; left: 24px; right: 0; top: ' + top + 'px; z-index: 5; box-sizing: border-box; padding: 14px; display: flex; flex-direction: column; gap: 10px; background: ' + T.card + '; border: 1px solid ' + T.cardBorder + '; border-radius: 12px; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45); pointer-events: none; font-size: 12px';
     }
 
