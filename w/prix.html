@@ -42,6 +42,7 @@ h1{margin:0;font:700 21px/1.1 'Space Grotesk',Inter,sans-serif;letter-spacing:-.
 .grp::after{content:"";flex:1;border-top:1px solid var(--border)}
 .row{display:block;width:100%;text-align:left;border:1px solid transparent;background:var(--card);border-radius:12px;padding:9px 10px}
 .row:hover{border-color:var(--cardBorder)}
+a.row.soon{text-decoration:none;color:inherit;background:transparent;border:1px dashed var(--border)}
 .row[aria-expanded=true]{border-color:var(--accent)}
 .rl{display:flex;align-items:center;gap:10px}
 .dot{width:8px;height:8px;border-radius:50%;flex:none}
@@ -124,13 +125,17 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const eur=v=>Math.round(v).toLocaleString('fr-FR')+' €';
 const fill=w=>{const o=[];let last=null;for(const v of w){if(v!=null)last=v;o.push(last)}let first=o.find(v=>v!=null);return o.map(v=>v==null?first:v)};
-DATA.forEach(p=>{p.f=fill(p.w)});
+const SOON=[['Samsung','DDR5 32 Go','Samsung DDR5 32Go'],['Kingston','Fury Beast 32 Go DDR5','Kingston Fury Beast DDR5 32Go'],['G.Skill','Trident Z5 32 Go DDR5','G.Skill Trident Z5 DDR5 32Go'],['Lexar','Ares 32 Go DDR5','Lexar Ares DDR5 32Go'],['Patriot','Viper Venom 32 Go DDR5','Patriot Viper Venom DDR5 32Go'],['Micron','DDR5 32 Go','Micron DDR5 32Go'],['XPG','Lancer 32 Go DDR5','XPG Lancer DDR5 32Go']];
+SOON.forEach(([b,s,q],i)=>DATA.push({c:'ram',id:-(i+1),b,s,n:b+' '+s,q,soon:true}));
+DATA.forEach(p=>{if(!p.soon)p.f=fill(p.w)});
+const link=p=>p.soon?'https://www.idealo.fr/prechcat.html?q='+encodeURIComponent(p.q):'https://www.idealo.fr/prix/'+p.id+'/';
 const win=(p,n)=>p.f.slice(-(n+1));
 const chg=(p,n)=>{const a=win(p,n);return (a[a.length-1]-a[0])/a[0]*100};
 const pct=v=>(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(Math.abs(v)<10?1:0).replace('.',',')+' %';
 const cls=v=>Math.abs(v)<1?'eq':v>0?'up':'dn';
 const arrow=v=>Math.abs(v)<1?'=':v>0?'▲':'▼';
 const visible=()=>DATA.filter(p=>!S.hidden.includes(p.id));
+const priced=l=>l.filter(p=>!p.soon);
 function weekLabel(i){const d=new Date(2026,11,13-(52-i)*7);return d.toLocaleDateString('fr-FR',{day:'numeric',month:'short'})}
 
 function applyTheme(){const t=THEMES[S.theme]||THEMES.nuit;const r=document.documentElement.style;
@@ -156,7 +161,7 @@ function bigChart(svg,p,n,color){const W=svg.clientWidth||380,H=150,pl=44,pb=18,
 
 function render(){applyTheme();
   const n=S.per,vis=visible(),per=PERIODS.find(q=>q.id===n).label;
-  $('sum').innerHTML=CATS.map(c=>{const ps=vis.filter(p=>p.c===c.id);if(!ps.length)return `<button class="kpi" data-tab="${c.id}" aria-pressed="${S.tab===c.id}"><b>${c.label}</b><span class="eq">—</span><small>aucun produit</small></button>`;
+  $('sum').innerHTML=CATS.map(c=>{const ps=priced(vis).filter(p=>p.c===c.id);if(!ps.length)return `<button class="kpi" data-tab="${c.id}" aria-pressed="${S.tab===c.id}"><b>${c.label}</b><span class="eq">—</span><small>aucun produit</small></button>`;
     const v=ps.reduce((s,p)=>s+chg(p,n),0)/ps.length;
     return `<button class="kpi" data-tab="${c.id}" aria-pressed="${S.tab===c.id}" title="Moyenne des ${ps.length} produits suivis"><b>${c.label}</b><span class="${cls(v)}">${pct(v)}</span><small>sur ${per}</small></button>`}).join('');
   $('tabs').innerHTML=[{id:'all',label:'Tout'},...CATS].map(c=>`<button class="tab" data-tab="${c.id}" aria-pressed="${S.tab===c.id}">${c.label}</button>`).join('');
@@ -166,10 +171,11 @@ function render(){applyTheme();
   let h='';
   for(const c of cats){const ps=vis.filter(p=>p.c===c.id);if(!ps.length)continue;
     if(S.tab==='all')h+=`<div class="grp">${c.long}</div>`;
-    for(const p of ps){const v=chg(p,n),a=win(p,n),now=a.at(-1),op=S.open===p.id;
+    for(const p of ps){if(p.soon){h+=`<a class="row soon" href="${esc(link(p))}" target="_blank" rel="noopener"><div class="rl"><span class="dot" style="background:${c.color};opacity:.5"></span><span class="nm"><b>${esc(p.s)}</b><small>${esc(p.b)} · courbe bientôt disponible</small></span><span class="pr" style="width:auto"><b class="eq" style="font-size:12px;white-space:nowrap">Voir les prix ↗</b></span></div></a>`;continue}
+      const v=chg(p,n),a=win(p,n),now=a.at(-1),op=S.open===p.id;
       h+=`<div class="row" role="button" tabindex="0" data-id="${p.id}" aria-expanded="${op}"><div class="rl"><span class="dot" style="background:${c.color}"></span><span class="nm"><b title="${esc(p.n)}">${esc(p.s)}</b><small>${esc(p.b)} · il y a ${per} : ${esc(eur(a[0]))}</small></span>${spark(p,n,c.color)}<span class="pr"><b>${esc(eur(now))}</b><span class="var ${cls(v)}">${arrow(v)} ${pct(v)}</span></span></div>`;
       if(op){const mn=Math.min(...a),mx=Math.max(...a);
-        h+=`<div class="det"><svg class="big" data-chart="${p.id}" role="img" aria-label="Courbe du prix sur ${per}"></svg><div class="st"><div>Plus bas<b class="dn">${esc(eur(mn))}</b></div><div>Plus haut<b class="up">${esc(eur(mx))}</b></div><div>Écart au plus bas<b>${pct((now-mn)/mn*100)}</b></div></div><a class="go" href="https://www.idealo.fr/prix/${p.id}/" target="_blank" rel="noopener">Voir les offres sur idealo ↗</a></div>`}
+        h+=`<div class="det"><svg class="big" data-chart="${p.id}" role="img" aria-label="Courbe du prix sur ${per}"></svg><div class="st"><div>Plus bas<b class="dn">${esc(eur(mn))}</b></div><div>Plus haut<b class="up">${esc(eur(mx))}</b></div><div>Écart au plus bas<b>${pct((now-mn)/mn*100)}</b></div></div><a class="go" href="${esc(link(p))}" target="_blank" rel="noopener">Voir les offres sur idealo ↗</a></div>`}
       h+='</div>';}}
   $('list').innerHTML=h||'<p class="note">Aucun produit coché. Ouvre Personnaliser pour en choisir.</p>';
   document.querySelectorAll('[data-chart]').forEach(svg=>{const p=DATA.find(q=>q.id==svg.dataset.chart);bigChart(svg,p,n,CATS.find(c=>c.id===p.c).color)});
